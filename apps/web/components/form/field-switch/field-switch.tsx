@@ -1,82 +1,43 @@
 "use client"
 
-import { memo } from "react"
-import {
-  Field,
-  FieldDescription,
-  FieldError,
-  FieldLabel,
-} from "@workspace/ui/components/field"
+import { memo, ReactNode } from "react"
+import { FieldPath, FieldValues, useFormContext } from "react-hook-form"
+import { FormControl } from "@/components/form/form-control/form-control"
 import { Switch } from "@workspace/ui/components/switch"
-import { Control, Controller, FieldPath, FieldValues } from "react-hook-form"
-import { IconAsterisk } from "@tabler/icons-react"
 
 export interface FieldSwitchProps<
   TFieldValues extends FieldValues = FieldValues,
 > {
-  control: Control<TFieldValues, any, TFieldValues>
-  path: FieldPath<TFieldValues>
-  label: string
-  onChange?: (value: boolean) => void
-  description?: string
+  name: FieldPath<TFieldValues>
+  label?: string
   required?: boolean
+  description?: ReactNode
 }
 
 /**
- * Поле формы Switch
- * @param props
- * @constructor
+ * Текстовое поле формы
  */
-function FieldSwitchInner<TFieldValues extends FieldValues>(
-  props: FieldSwitchProps<TFieldValues>
-) {
-  const {
-    control,
-    path,
-    label,
-    onChange,
-    description,
-    required = false,
-  } = props
+export const FieldSwitch = memo((props: FieldSwitchProps) => {
+  const { name, label, required = false, description } = props
+
+  const { getFieldState } = useFormContext()
 
   return (
-    <Controller
-      control={control}
-      name={path}
-      render={({ field, fieldState }) => (
-        <Field aria-invalid={fieldState.invalid}>
-          <FieldLabel htmlFor={`${path}`}>
-            <div className={"flex w-full items-center justify-start gap-1"}>
-              {label}
-              {required && (
-                <IconAsterisk className={"size-2 text-destructive"} />
-              )}
-            </div>
-          </FieldLabel>
-          <Switch
-            {...field}
-            id={`${path}`}
-            aria-invalid={fieldState.invalid}
-            checked={field.value}
-            onCheckedChange={(e) => {
-              field.onChange(e)
-              onChange?.(e)
-            }}
-          />
-          {description && (
-            <FieldDescription className={"text-sm"}>
-              {description}
-            </FieldDescription>
-          )}
-          {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-        </Field>
+    <FormControl
+      name={name}
+      label={label}
+      required={required}
+      description={description}
+      labelPosition={"left"}
+    >
+      {({ value, onChange, onBlur }) => (
+        <Switch
+          aria-invalid={getFieldState(name)?.invalid}
+          checked={value ?? false}
+          onCheckedChange={onChange}
+          onBlur={onBlur}
+        />
       )}
-    />
+    </FormControl>
   )
-}
-
-export const FieldSwitch = memo(FieldSwitchInner) as <
-  TFieldValues extends FieldValues,
->(
-  props: FieldSwitchProps<TFieldValues>
-) => ReturnType<React.FC<FieldSwitchProps<TFieldValues>>>
+})

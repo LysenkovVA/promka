@@ -20,6 +20,7 @@ export async function GET(
     const candidate = await prisma.study.findFirst({
       where: { id: studyId },
       include: {
+        studyOrganization: true,
         specialization: {
           include: {
             specializationDirection: true,

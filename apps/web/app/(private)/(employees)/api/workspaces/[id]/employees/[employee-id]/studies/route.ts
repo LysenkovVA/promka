@@ -37,6 +37,7 @@ export async function GET(
         ],
       },
       include: {
+        studyOrganization: true,
         specialization: {
           include: {
             specializationDirection: true,
@@ -47,8 +48,7 @@ export async function GET(
           include: { employee: true },
           where: { employee: { id: employeeId } },
         },
-        employees: { where: { id: employeeId } },
-        protocol: { include: { studyOrganization: true } },
+        employees: true,
         workspace: { include: { company: true } },
       },
     })

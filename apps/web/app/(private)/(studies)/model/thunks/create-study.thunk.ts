@@ -4,18 +4,19 @@ import { createAsyncThunk } from "@reduxjs/toolkit"
 import { ResponseData } from "@/lib/responses/ResponseData"
 import { ThunkConfig } from "@/lib/redux"
 import apiClient from "@/lib/axios/apiClient"
-import { Protocol } from "../types/protocol.schema"
+import { CreateStudyRequest } from "@/Studies/model/types/create-study-request.schema"
+import { Study } from "@/Studies/model/types/study.schema"
 
-export interface CreateProtocolThunkProps {
-  entityData: Protocol
+export interface CreateStudyThunkProps {
+  entityData: CreateStudyRequest
   workspaceId: string
 }
 
-export const createProtocolThunk = createAsyncThunk<
-  ResponseData<Protocol | undefined>,
-  CreateProtocolThunkProps,
+export const createStudyThunk = createAsyncThunk<
+  ResponseData<Study[] | undefined>,
+  CreateStudyThunkProps,
   ThunkConfig<string>
->("createProtocolThunk", async (props, thunkApi) => {
+>("createStudyThunk", async (props, thunkApi) => {
   const { rejectWithValue } = thunkApi
 
   try {
@@ -25,14 +26,14 @@ export const createProtocolThunk = createAsyncThunk<
     formData.append("entity-data", JSON.stringify(props.entityData))
 
     const response = await apiClient(
-      `/workspaces/${props.workspaceId}/protocols/create`,
+      `/workspaces/${props.workspaceId}/studies/create`,
       {
         method: "POST",
         data: formData,
       }
     )
 
-    const createdEntity = response.data as ResponseData<Protocol | undefined>
+    const createdEntity = response.data as ResponseData<Study[] | undefined>
 
     if (!createdEntity.isOk) {
       return rejectWithValue(ResponseData.getAllErrors(createdEntity))

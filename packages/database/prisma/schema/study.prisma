@@ -4,6 +4,12 @@
 model Study {
   id String @id @default(cuid())
 
+  studyLocation ProtocolStudyLocation @default(AT_COMPANY)
+
+  // Учебная организация
+  studyOrganization   StudyOrganization? @relation(name: "study-organization-studies", fields: [studyOrganizationId], references: [id], onDelete: Restrict)
+  studyOrganizationId String?
+
   // Специализация
   specialization   Specialization @relation(name: "specialization-studies", fields: [specializationId], references: [id], onDelete: Cascade)
   specializationId String
@@ -14,8 +20,8 @@ model Study {
   // Удостоверения обученных сотрудников
   certificates Certificate[] @relation(name: "study-certificates")
 
-  protocol   Protocol @relation(name: "protocol-studies", fields: [protocolId], references: [id], onDelete: Cascade)
-  protocolId String
+  protocol   Protocol? @relation(name: "protocol-studies", fields: [protocolId], references: [id], onDelete: Cascade)
+  protocolId String?
 
   // Рабочее пространство
   workspace   Workspace @relation(name: "workspace-studies", fields: [workspaceId], references: [id], onDelete: Cascade)

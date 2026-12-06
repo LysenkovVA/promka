@@ -42,6 +42,7 @@ export async function GET(
     const data = await prisma.study.findMany({
       where: WHERE,
       include: {
+        studyOrganization: true,
         specialization: {
           include: {
             specializationDirection: true,
@@ -56,7 +57,6 @@ export async function GET(
               include: {
                 protocol: {
                   include: {
-                    studyOrganization: true,
                     workspace: { include: { company: true } },
                   },
                 },
@@ -69,6 +69,7 @@ export async function GET(
           include: {
             study: {
               include: {
+                studyOrganization: true,
                 specialization: {
                   include: {
                     specializationDirection: true,
@@ -77,7 +78,6 @@ export async function GET(
                 },
                 protocol: {
                   include: {
-                    studyOrganization: true,
                     workspace: { include: { company: true } },
                   },
                 },
@@ -94,7 +94,6 @@ export async function GET(
         },
         protocol: {
           include: {
-            studyOrganization: true,
             workspace: { include: { company: true } },
           },
         },
@@ -109,9 +108,15 @@ export async function GET(
       where: WHERE,
     })
 
+    let totalDocuments = 0
+    data.forEach((study) => {
+      totalDocuments += study.employees.length ?? 0
+      totalDocuments += study.certificates.length ?? 0
+    })
+
     // @ts-ignore
     return ResponseData.Ok<Study[]>(data, {
-      total: total,
+      total: totalDocuments,
     }).toNextResponse()
   } catch (error) {
     return ServerError.toNextResponse(error)

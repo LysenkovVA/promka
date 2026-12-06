@@ -24,6 +24,7 @@ import {
   IconBook,
   IconCalendar,
   IconCertificate,
+  IconFlag,
   IconId,
   IconMail,
   IconPhone,
@@ -245,6 +246,17 @@ export const EmployeeDetails = memo((props: EmployeeDetailsProps) => {
               </div>
             </div>
             <div className={"grid w-full grid-cols-3 gap-2"}>
+              {data?.citizenship?.id && (
+                <Item variant={"muted"}>
+                  <ItemMedia variant={"icon"}>
+                    <IconFlag />
+                  </ItemMedia>
+                  <ItemContent>
+                    <ItemDescription> {"Гражданство"}</ItemDescription>
+                    {data?.citizenship?.name}
+                  </ItemContent>
+                </Item>
+              )}
               {data?.birthDate && (
                 <Item variant={"muted"}>
                   <ItemMedia variant={"icon"}>

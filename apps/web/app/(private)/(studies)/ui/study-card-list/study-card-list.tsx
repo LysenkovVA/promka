@@ -20,8 +20,7 @@ export const StudyCardList = memo((props: StudyCardListProps) => {
         ...(study.certificates?.map((certificate) => (
           <StudyCard
             key={certificate.id}
-            type={"CERTIFICATE"}
-            documentNumber={CertificateHelper.getNumberAndDate(certificate)}
+            certificateNumber={CertificateHelper.getNumberAndDate(certificate)}
             studyOrganization={
               study?.protocol?.studyOrganization?.id
                 ? study?.protocol?.studyOrganization.name
@@ -34,8 +33,7 @@ export const StudyCardList = memo((props: StudyCardListProps) => {
         ...(study.employees?.map((employee) => (
           <StudyCard
             key={employee.id}
-            type={"PROTOCOL"}
-            documentNumber={ProtocolHelper.getNumberAndDate(study.protocol)}
+            protocolNumber={ProtocolHelper.getNumberAndDate(study.protocol)}
             studyOrganization={
               study?.protocol?.studyOrganization?.id
                 ? study?.protocol?.studyOrganization.name

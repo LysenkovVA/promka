@@ -1,12 +1,6 @@
 import { Protocol, ProtocolSchema } from "./model/types/protocol.schema"
 import { ProtocolHelper } from "./model/helpers/protocol-helper"
-import { ProtocolRequestSchema } from "./model/types/protocol-request.schema"
-import { createProtocolThunk } from "./model/thunks/create-protocol.thunk"
+import { createStudyThunk } from "@/Studies/model/thunks/create-study.thunk"
 
 export type { Protocol }
-export {
-  ProtocolSchema,
-  ProtocolHelper,
-  ProtocolRequestSchema,
-  createProtocolThunk,
-}
+export { ProtocolSchema, ProtocolHelper, createStudyThunk }

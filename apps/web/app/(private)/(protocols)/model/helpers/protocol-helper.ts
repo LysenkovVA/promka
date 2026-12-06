@@ -4,7 +4,7 @@ import { Protocol } from "../types/protocol.schema"
 export class ProtocolHelper {
   static getNumberAndDate(protocol: Protocol | undefined) {
     if (!protocol) {
-      return ""
+      return undefined
     }
 
     let numberAndDate = ""

@@ -9,7 +9,7 @@ model StudyOrganization {
   workspace   Workspace @relation(name: "workspace-study-organizations", fields: [workspaceId], references: [id], onDelete: Cascade)
   workspaceId String
 
-  protocols Protocol[] @relation("study-organization-protocols")
+  studies Study[] @relation("study-organization-studies")
 
   @@index([name])
   @@map("study-organizations")

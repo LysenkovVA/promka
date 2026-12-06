@@ -6,12 +6,6 @@ model Protocol {
   number String?
   date   DateTime?
 
-  studyLocation ProtocolStudyLocation @default(AT_COMPANY)
-
-  // Учебная организация
-  studyOrganization   StudyOrganization? @relation(name: "study-organization-protocols", fields: [studyOrganizationId], references: [id], onDelete: Restrict)
-  studyOrganizationId String?
-
   studies Study[] @relation(name: "protocol-studies")
 
   // Копии

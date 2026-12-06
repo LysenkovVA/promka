@@ -9,7 +9,7 @@ import { stripTimezone } from "@/lib/date/utils"
 import { ProtocolStudyLocation } from "@workspace/database/prisma/.generated/enums"
 import { WorkspaceSchema } from "@/Workspaces"
 
-export const ProtocolRequestSchema = z
+export const CreateStudyRequestSchema = z
   .object(
     {
       id: z
@@ -24,6 +24,7 @@ export const ProtocolRequestSchema = z
           },
         })
         .nullish(),
+      noProtocol: z.coerce.boolean().default(false),
       number: z
         .string({
           error: (issue) => {
@@ -33,7 +34,7 @@ export const ProtocolRequestSchema = z
             }
           },
         })
-        .min(1, { error: "Не указан номер протокола" }),
+        .nullish(),
       date: z.coerce
         .date({
           error: (issue) => {
@@ -43,7 +44,8 @@ export const ProtocolRequestSchema = z
             }
           },
         })
-        .transform((val) => stripTimezone(val)),
+        .transform((val) => stripTimezone(val))
+        .nullish(),
       studyLocation: z
         .enum([
           ProtocolStudyLocation.AT_COMPANY,
@@ -178,6 +180,7 @@ export const ProtocolRequestSchema = z
     }
   )
   .superRefine((data, ctx) => {
+    // Проверка, что указана организация для обучения, если выбрано обучение в учебном центре
     if (
       data.studyLocation === ProtocolStudyLocation.AT_STUDY_ORGANIZATION &&
       !data.studyOrganization
@@ -188,4 +191,23 @@ export const ProtocolRequestSchema = z
         message: "Укажите организацию для обучения", // Ваше сообщение об ошибке
       })
     }
+
+    // Если протокол есть
+    if (!data.noProtocol && (!data.number || data.number.length === 0)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["number"],
+        message: "Укажите номер протокола",
+      })
+    }
+
+    if (!data.noProtocol && !data.date) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["date"],
+        message: "Укажите дату протокола",
+      })
+    }
   })
+
+export type CreateStudyRequest = z.infer<typeof CreateStudyRequestSchema>

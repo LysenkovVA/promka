@@ -158,8 +158,7 @@ export const SpecializationDetailsForm = memo(
                 label={"Название"}
               />
               <FieldSwitch
-                control={methods.control}
-                path={"hasParameter"}
+                name={"hasParameter"}
                 label={"Дополнительный параметр"}
                 description={
                   "Выберите эту опцию, если требуется указать дополнительный параметр и его значение. Например, разряд 3"
@@ -187,8 +186,7 @@ export const SpecializationDetailsForm = memo(
             </FieldGroup>
             <FieldGroup>
               <FieldSwitch
-                control={methods.control}
-                path={"validAtOrganizationOnly"}
+                name={"validAtOrganizationOnly"}
                 label={"Действует внутри организации"}
                 description={
                   "Выберите эту опцию, если обучение действует ТОЛЬКО внутри организации"

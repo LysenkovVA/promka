@@ -5,6 +5,8 @@ import {
   ZOD_INVALID_STRING_TYPE,
 } from "@/lib/zod/commonErrors"
 import { SpecializationSchema } from "@/Specializations"
+import { WorkspaceSchema } from "@/Workspaces"
+import { ProtocolStudyLocation } from "@workspace/database/prisma/.generated/enums"
 
 export const StudySchema = z.object(
   {
@@ -20,6 +22,20 @@ export const StudySchema = z.object(
         },
       })
       .nullish(),
+    studyLocation: z
+      .enum([
+        ProtocolStudyLocation.AT_COMPANY,
+        ProtocolStudyLocation.AT_STUDY_ORGANIZATION,
+      ])
+      .default("AT_COMPANY"),
+    studyOrganization:
+      // Для устранения ошибок с циклическими зависимостями
+      z
+        .lazy(() => {
+          const { StudyOrganizationSchema } = require("@/StudyOrganizations")
+          return StudyOrganizationSchema
+        })
+        .nullish(),
     specialization:
       // Для устранения ошибок с циклическими зависимостями
       z.lazy(() => {

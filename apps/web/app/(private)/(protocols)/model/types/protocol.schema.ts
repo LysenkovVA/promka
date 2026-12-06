@@ -59,14 +59,6 @@ export const ProtocolSchema = z.object(
         }
       )
       .min(1, { error: "Укажите хотя бы одно обучение" }),
-    studyOrganization:
-      // Для устранения ошибок с циклическими зависимостями
-      z
-        .lazy(() => {
-          const { StudyOrganizationSchema } = require("@/StudyOrganizations")
-          return StudyOrganizationSchema
-        })
-        .nullish(),
     workspace:
       // Для устранения ошибок с циклическими зависимостями
       z.lazy(() => {
