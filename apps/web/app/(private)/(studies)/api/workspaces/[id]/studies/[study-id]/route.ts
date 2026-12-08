@@ -17,8 +17,32 @@ export async function GET(
 
     await checkAuthForWorkspace(id)
 
+    const specializationId =
+      request.nextUrl.searchParams.get("specializationId")
+
+    if (!specializationId) {
+      return ResponseData.BadRequest([
+        "Не задана специализация",
+      ]).toNextResponse()
+    }
+
+    const employeeId = request.nextUrl.searchParams.get("employeeId")
+
+    const certificateId = request.nextUrl.searchParams.get("certificateId")
+
+    if (!employeeId && !certificateId) {
+      return ResponseData.BadRequest([
+        "Не задан работник или удостоверение",
+      ]).toNextResponse()
+    }
+
     const candidate = await prisma.study.findFirst({
-      where: { id: studyId },
+      where: {
+        id: studyId,
+        specialization: { id: specializationId },
+        ...(employeeId && { employees: { some: { id: employeeId } } }),
+        ...(certificateId && { certificates: { some: { id: certificateId } } }),
+      },
       include: {
         studyOrganization: true,
         specialization: {
@@ -44,6 +68,7 @@ export async function GET(
           },
         },
         protocol: true,
+        workspace: { include: { company: true } },
       },
     })
 

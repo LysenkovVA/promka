@@ -47,7 +47,7 @@ export class SpecializationHelper {
 
   static getEstimatedTimeString(
     specialization: Specialization | undefined,
-    currentDate: Date
+    documentDate: Date
   ): string {
     if (!specialization) return "Окончание неизвестно"
 
@@ -55,7 +55,7 @@ export class SpecializationHelper {
 
     const today = dayjs(new Date())
 
-    const expirationDate = dayjs(currentDate).add(
+    const expirationDate = dayjs(documentDate).add(
       specialization?.durationAtMonths,
       "month"
     )

@@ -13,6 +13,7 @@ export interface StudyCardProps {
   studyOrganization: string
   specialization: Specialization
   employee?: Employee
+  onClick?: () => void
 }
 
 export const StudyCard = memo((props: StudyCardProps) => {
@@ -22,11 +23,13 @@ export const StudyCard = memo((props: StudyCardProps) => {
     employee,
     certificateNumber = undefined,
     protocolNumber = undefined,
+    onClick,
   } = props
 
   return (
     <div
-      className={`flex flex-col items-center justify-center gap-0 rounded-lg border p-2 ${SpecializationHelper.bgColor(specialization, new Date())}`}
+      className={`flex flex-col items-center justify-center gap-0 rounded-lg border p-2 ${SpecializationHelper.bgColor(specialization, new Date())} ${onClick ? "cursor-pointer" : "cursor-auto"}`}
+      onClick={onClick}
     >
       <div className={"text-xs"}>{studyOrganization}</div>
       {(certificateNumber || protocolNumber) && (
