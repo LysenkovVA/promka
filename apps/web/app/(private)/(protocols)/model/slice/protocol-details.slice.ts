@@ -7,7 +7,7 @@ import { getProtocolByIdThunk } from "../thunks/get-protocol-by-id.thunk"
 import { updateProtocolThunk } from "../thunks/update-protocol.thunk"
 
 const initialState: DetailsReduxSchema<Protocol> = {
-  entityData: { number: "", date: new Date(), studies: [] },
+  entityData: { number: "", date: new Date() },
   error: "",
   isFetching: false,
   isSaving: false,
@@ -32,7 +32,7 @@ export const protocolDetailsSlice = createSlice({
         state.isFetching = true
         state.isSaving = false
         state.error = ""
-        state.entityData = { number: "", date: new Date(), studies: [] }
+        state.entityData = { number: "", date: new Date() }
         state._isInitialized = false
       })
       .addCase(getProtocolByIdThunk.fulfilled, (state, action) => {
@@ -46,7 +46,7 @@ export const protocolDetailsSlice = createSlice({
         state.isFetching = false
         state.isSaving = false
         state.error = action.payload
-        state.entityData = { number: "", date: new Date(), studies: [] }
+        state.entityData = { number: "", date: new Date() }
         state._isInitialized = true
       })
       .addCase(updateProtocolThunk.fulfilled, (state, action) => {

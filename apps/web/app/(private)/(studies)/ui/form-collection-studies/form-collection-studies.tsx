@@ -4,10 +4,9 @@ import { memo } from "react"
 import { FormCollection } from "@/components/form/form-collection/form-collection"
 import { Button } from "@workspace/ui/components/button"
 import { IconTrash } from "@tabler/icons-react"
-import { FormCollectionEmployees } from "@/Employees"
 import { useFormContext, useWatch } from "react-hook-form"
 import { FieldSpecialization } from "@/Specializations"
-import { FormCollectionCertificates } from "@/Certificates"
+import { FormCollectionItems } from "@/Certificates"
 
 export interface FormCollectionStudiesProps {
   name: string
@@ -24,14 +23,14 @@ export const FormCollectionStudies = memo(
       name,
     })
 
-    const getHasEmployees = (index: number) => {
-      const item = formValues?.[index]
-      return Array.isArray(item?.employees) && item.employees.length > 0
-    }
+    // const getHasEmployees = (index: number) => {
+    //   const item = formValues?.[index]
+    //   return Array.isArray(item?.employees) && item.employees.length > 0
+    // }
 
-    const getHasCertificates = (index: number) => {
+    const getHasItems = (index: number) => {
       const item = formValues?.[index]
-      return Array.isArray(item?.certificates) && item.certificates.length > 0
+      return Array.isArray(item?.items) && item.items.length > 0
     }
 
     return (
@@ -74,28 +73,9 @@ export const FormCollectionStudies = memo(
                   />
                   {/* Если выбрано обучение, показываем кнопки добавления списков */}
                   {watch(methods.getItemPath(index, "specialization"))?.id && (
-                    <div
-                      className={
-                        !getHasEmployees(index) && !getHasCertificates(index)
-                          ? "flex w-fit flex-row items-start justify-start gap-2"
-                          : "w-full"
-                      }
-                    >
-                      {(!getHasEmployees(index) &&
-                        !getHasCertificates(index)) ||
-                      (getHasEmployees(index) && !getHasCertificates(index)) ? (
-                        <FormCollectionEmployees
-                          name={methods.getItemPath(index, "employees")}
-                        />
-                      ) : null}
-                      {(!getHasEmployees(index) &&
-                        !getHasCertificates(index)) ||
-                      (!getHasEmployees(index) && getHasCertificates(index)) ? (
-                        <FormCollectionCertificates
-                          name={methods.getItemPath(index, "certificates")}
-                        />
-                      ) : null}
-                    </div>
+                    <FormCollectionItems
+                      name={methods.getItemPath(index, "items")}
+                    />
                   )}
                 </div>
               </div>

@@ -4,8 +4,6 @@ import {
   ZOD_INVALID_OBJECT_TYPE,
   ZOD_INVALID_STRING_TYPE,
 } from "@/lib/zod/commonErrors"
-import { SpecializationSchema } from "@/Specializations"
-import { WorkspaceSchema } from "@/Workspaces"
 import { ProtocolStudyLocation } from "@workspace/database/prisma/.generated/enums"
 
 export const StudySchema = z.object(
@@ -42,40 +40,20 @@ export const StudySchema = z.object(
         const { SpecializationSchema } = require("@/Specializations")
         return SpecializationSchema
       }),
-    employees: z
-      .array(
-        // Для устранения ошибок с циклическими зависимостями
-        z.lazy(() => {
-          const { EmployeeSchema } = require("@/Employees")
-          return EmployeeSchema
-        }),
-        {
-          error: (issue) => {
-            switch (issue.code) {
-              case "invalid_type":
-                return ZOD_INVALID_OBJECT_TYPE
-            }
-          },
-        }
-      )
-      .nullish(),
-    certificates: z
-      .array(
-        // Для устранения ошибок с циклическими зависимостями
-        z.lazy(() => {
+    employee:
+      // Для устранения ошибок с циклическими зависимостями
+      z.lazy(() => {
+        const { EmployeeSchema } = require("@/Employees")
+        return EmployeeSchema
+      }),
+    certificate:
+      // Для устранения ошибок с циклическими зависимостями
+      z
+        .lazy(() => {
           const { CertificateSchema } = require("@/Certificates")
           return CertificateSchema
-        }),
-        {
-          error: (issue) => {
-            switch (issue.code) {
-              case "invalid_type":
-                return ZOD_INVALID_OBJECT_TYPE
-            }
-          },
-        }
-      )
-      .nullish(),
+        })
+        .nullish(),
     protocol:
       // Для устранения ошибок с циклическими зависимостями
       z.lazy(() => {

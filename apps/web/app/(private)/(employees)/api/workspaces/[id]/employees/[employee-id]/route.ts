@@ -25,28 +25,22 @@ export async function GET(
         citizenship: true,
         berth: { include: { berthType: true } },
         department: true,
-        certificates: {
-          include: {
-            study: {
-              include: {
-                specialization: {
-                  include: {
-                    specializationDirection: true,
-                    specializationParameter: true,
-                  },
-                },
-              },
-            },
-          },
-        },
         studies: {
           include: {
+            studyOrganization: true,
             specialization: {
               include: {
                 specializationDirection: true,
                 specializationParameter: true,
               },
             },
+            employee: {
+              include: {
+                berth: { include: { berthType: true } },
+                department: true,
+              },
+            },
+            certificate: true,
             protocol: true,
             workspace: { include: { company: true } },
           },
@@ -281,12 +275,22 @@ export async function PATCH(
         department: true,
         studies: {
           include: {
+            studyOrganization: true,
             specialization: {
               include: {
                 specializationDirection: true,
                 specializationParameter: true,
               },
             },
+            employee: {
+              include: {
+                berth: { include: { berthType: true } },
+                department: true,
+              },
+            },
+            certificate: true,
+            protocol: true,
+            workspace: { include: { company: true } },
           },
         },
         passports: true,

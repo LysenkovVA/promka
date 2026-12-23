@@ -12,13 +12,14 @@ export interface FieldSwitchProps<
   label?: string
   required?: boolean
   description?: ReactNode
+  onCheckChange?: (checked: boolean) => void
 }
 
 /**
  * Текстовое поле формы
  */
 export const FieldSwitch = memo((props: FieldSwitchProps) => {
-  const { name, label, required = false, description } = props
+  const { name, label, required = false, description, onCheckChange } = props
 
   const { getFieldState } = useFormContext()
 
@@ -34,7 +35,10 @@ export const FieldSwitch = memo((props: FieldSwitchProps) => {
         <Switch
           aria-invalid={getFieldState(name)?.invalid}
           checked={value ?? false}
-          onCheckedChange={onChange}
+          onCheckedChange={(checked) => {
+            onChange(checked)
+            onCheckChange?.(checked)
+          }}
           onBlur={onBlur}
         />
       )}

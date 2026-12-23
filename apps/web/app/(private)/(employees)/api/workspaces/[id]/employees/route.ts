@@ -55,16 +55,6 @@ export async function GET(
         citizenship: true,
         berth: true,
         department: true,
-        studies: {
-          include: {
-            specialization: {
-              include: {
-                specializationDirection: true,
-                specializationParameter: true,
-              },
-            },
-          },
-        },
       },
     })
 

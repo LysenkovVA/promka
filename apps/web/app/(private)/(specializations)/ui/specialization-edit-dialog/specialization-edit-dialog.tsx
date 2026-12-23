@@ -40,8 +40,8 @@ export const SpecializationEditDialog = memo(
             <DialogHeader>
               <DialogTitle>
                 {specializationId
-                  ? "Изменение типа удостоверения"
-                  : "Новый тип удостоверения"}
+                  ? "Изменение специализации"
+                  : "Новая специализация"}
               </DialogTitle>
             </DialogHeader>
             <SpecializationDetailsForm

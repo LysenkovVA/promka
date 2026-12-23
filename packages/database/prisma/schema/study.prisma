@@ -4,6 +4,7 @@
 model Study {
   id String @id @default(cuid())
 
+  // Место обучения
   studyLocation ProtocolStudyLocation @default(AT_COMPANY)
 
   // Учебная организация
@@ -14,12 +15,14 @@ model Study {
   specialization   Specialization @relation(name: "specialization-studies", fields: [specializationId], references: [id], onDelete: Cascade)
   specializationId String
 
-  // Обученные сотрудники
-  employees Employee[] @relation(name: "studies-employees")
+  // Сотрудник
+  employee   Employee @relation(name: "employee-studies", fields: [employeeId], references: [id], onDelete: Cascade)
+  employeeId String
 
-  // Удостоверения обученных сотрудников
-  certificates Certificate[] @relation(name: "study-certificates")
+  // Удостоверение (не обязательно) один-к-одному
+  certificate Certificate? @relation(name: "certificate-study")
 
+  // Протокол
   protocol   Protocol? @relation(name: "protocol-studies", fields: [protocolId], references: [id], onDelete: Cascade)
   protocolId String?
 

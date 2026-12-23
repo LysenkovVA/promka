@@ -5,8 +5,10 @@ import { ResponseData } from "@/lib/responses/ResponseData"
 import { checkAuthForWorkspace } from "@/app/(public)/(auth)"
 import { prisma } from "@workspace/database/prisma"
 import { validateObject } from "@/lib/zod/validateObject"
-import { Study, StudySchema } from "../../../../../model/types/study.schema"
+import { Study } from "../../../../../model/types/study.schema"
 import { ServerError } from "@/lib/responses/ServerError"
+import { StudyRequestSchema } from "../../../../../model/types/study-request.schema"
+import { Prisma } from "@workspace/database/.generated/client"
 
 export async function GET(
   request: NextRequest,
@@ -17,31 +19,9 @@ export async function GET(
 
     await checkAuthForWorkspace(id)
 
-    const specializationId =
-      request.nextUrl.searchParams.get("specializationId")
-
-    if (!specializationId) {
-      return ResponseData.BadRequest([
-        "Не задана специализация",
-      ]).toNextResponse()
-    }
-
-    const employeeId = request.nextUrl.searchParams.get("employeeId")
-
-    const certificateId = request.nextUrl.searchParams.get("certificateId")
-
-    if (!employeeId && !certificateId) {
-      return ResponseData.BadRequest([
-        "Не задан работник или удостоверение",
-      ]).toNextResponse()
-    }
-
     const candidate = await prisma.study.findFirst({
       where: {
         id: studyId,
-        specialization: { id: specializationId },
-        ...(employeeId && { employees: { some: { id: employeeId } } }),
-        ...(certificateId && { certificates: { some: { id: certificateId } } }),
       },
       include: {
         studyOrganization: true,
@@ -51,22 +31,13 @@ export async function GET(
             specializationParameter: true,
           },
         },
-        employees: {
+        employee: {
           include: {
             berth: { include: { berthType: true } },
             department: true,
           },
         },
-        certificates: {
-          include: {
-            employee: {
-              include: {
-                berth: { include: { berthType: true } },
-                department: true,
-              },
-            },
-          },
-        },
+        certificate: true,
         protocol: true,
         workspace: { include: { company: true } },
       },
@@ -87,44 +58,104 @@ export async function PATCH(
   props: { params: Promise<{ id: string; "study-id": string }> }
 ): Promise<NextResponse<ResponseData<Study | undefined>>> {
   try {
-    const { id, "study-id": studyId } = await props.params
+    const { id: workspaceId, "study-id": studyId } = await props.params
 
-    await checkAuthForWorkspace(id)
+    await checkAuthForWorkspace(workspaceId)
 
     const formData = await request.formData()
     const entityToSave = JSON.parse(formData.get("entity-data") as string)
 
-    const validatedData = await validateObject(StudySchema, entityToSave)
+    const validatedData = await validateObject(StudyRequestSchema, entityToSave)
 
-    const updatedData = undefined
-    // const updatedData = await prisma.study.update({
-    //   data: {
-    //     number: validatedData.number ?? Prisma.skip,
-    //     date: validatedData.date ?? Prisma.skip,
-    //     // group: validatedData.group ?? Prisma.skip,
-    //     // employee: { connect: { id: validatedData.employee!.id! } },
-    //   },
-    //   where: { id: studyId },
-    //   include: {
-    //     study: {
-    //       include: {
-    //         specialization: {
-    //           include: {
-    //             specializationDirection: true,
-    //             specializationParameter: true,
-    //           },
-    //         },
-    //         protocol: true,
-    //       },
-    //     },
-    //     employee: {
-    //       include: {
-    //         berth: { include: { berthType: true } },
-    //         department: true,
-    //       },
-    //     },
-    //   },
-    // })
+    const existingData = await prisma.study.findFirst({
+      where: { id: studyId },
+      include: {
+        studyOrganization: true,
+        specialization: {
+          include: {
+            specializationDirection: true,
+            specializationParameter: true,
+          },
+        },
+        employee: {
+          include: {
+            berth: { include: { berthType: true } },
+            department: true,
+          },
+        },
+        certificate: true,
+        protocol: true,
+        workspace: { include: { company: true } },
+      },
+    })
+
+    if (!existingData) {
+      return ResponseData.BadRequest(["Обучение не найдено"]).toNextResponse()
+    }
+
+    const updatedData = await prisma.study.update({
+      where: { id: studyId },
+      data: {
+        // Место обучения
+        studyLocation: validatedData?.studyLocation,
+        // Образовательная организация
+        studyOrganization: validatedData?.studyOrganization?.id
+          ? { connect: { id: validatedData.studyOrganization.id } }
+          : { disconnect: true },
+        // Специализация
+        specialization: { connect: { id: validatedData.specialization.id } },
+        // Сотрудник
+        employee: { connect: { id: validatedData.employee.id } },
+        // Удостоверение
+        certificate: {
+          // Обновляем существующее
+          ...(validatedData?.certificate?.id && {
+            update: {
+              number: validatedData.certificate.number ?? Prisma.skip,
+              date: validatedData.certificate.date ?? Prisma.skip,
+            },
+          }),
+          // Создаем новое
+          ...(!validatedData?.certificate?.id &&
+            validatedData.certificate?.number &&
+            validatedData.certificate.date && {
+              create: {
+                number: validatedData.certificate.number,
+                date: validatedData.certificate.date,
+              },
+            }),
+          // Удаляем старое, если нового нет
+          ...(existingData?.certificate?.id &&
+            !validatedData?.certificate?.id &&
+            !validatedData.certificate?.number &&
+            !validatedData.certificate?.date && {
+              delete: true,
+            }),
+        },
+        // Протокол
+        protocol: validatedData?.protocol?.id
+          ? { connect: { id: validatedData.protocol.id } }
+          : { disconnect: true },
+      },
+      include: {
+        studyOrganization: true,
+        specialization: {
+          include: {
+            specializationDirection: true,
+            specializationParameter: true,
+          },
+        },
+        employee: {
+          include: {
+            berth: { include: { berthType: true } },
+            department: true,
+          },
+        },
+        certificate: true,
+        protocol: true,
+        workspace: { include: { company: true } },
+      },
+    })
 
     if (!updatedData)
       return ResponseData.BadRequest([

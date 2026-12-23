@@ -6,7 +6,6 @@ import {
   ZOD_INVALID_STRING_TYPE,
 } from "@/lib/zod/commonErrors"
 import { stripTimezone } from "@/lib/date/utils"
-import { WorkspaceSchema } from "@/Workspaces"
 
 export const ProtocolSchema = z.object(
   {
@@ -42,29 +41,29 @@ export const ProtocolSchema = z.object(
         },
       })
       .transform((val) => stripTimezone(val)),
-    studies: z
-      .array(
-        // Для устранения ошибок с циклическими зависимостями
-        z.lazy(() => {
-          const { StudySchema } = require("@/Studies")
-          return StudySchema
-        }),
-        {
-          error: (issue) => {
-            switch (issue.code) {
-              case "invalid_type":
-                return ZOD_INVALID_OBJECT_TYPE
-            }
-          },
-        }
-      )
-      .min(1, { error: "Укажите хотя бы одно обучение" }),
-    workspace:
-      // Для устранения ошибок с циклическими зависимостями
-      z.lazy(() => {
-        const { WorkspaceSchema } = require("@/Workspaces")
-        return WorkspaceSchema
-      }),
+    // studies: z
+    //   .array(
+    //     // Для устранения ошибок с циклическими зависимостями
+    //     z.lazy(() => {
+    //       const { StudySchema } = require("@/Studies")
+    //       return StudySchema
+    //     }),
+    //     {
+    //       error: (issue) => {
+    //         switch (issue.code) {
+    //           case "invalid_type":
+    //             return ZOD_INVALID_OBJECT_TYPE
+    //         }
+    //       },
+    //     }
+    //   )
+    //   .min(1, { error: "Укажите хотя бы одно обучение" }),
+    // workspace:
+    //   // Для устранения ошибок с циклическими зависимостями
+    //   z.lazy(() => {
+    //     const { WorkspaceSchema } = require("@/Workspaces")
+    //     return WorkspaceSchema
+    //   }),
     // TODO files
   },
   /**

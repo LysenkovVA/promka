@@ -2,6 +2,6 @@
 
 import { StudiesList } from "../../../../ui/studies-list/studies-list"
 
-export default function StudiesPage() {
+export default function StudyInfosPage() {
   return <StudiesList />
 }

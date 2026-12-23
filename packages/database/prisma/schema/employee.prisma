@@ -31,9 +31,7 @@ model Employee {
   department   Department? @relation(name: "department-employees", fields: [departmentId], references: [id], onDelete: Restrict)
   departmentId String?
 
-  studies Study[] @relation(name: "studies-employees")
-
-  certificates Certificate[] @relation(name: "employee-certificates")
+  studies Study[] @relation(name: "employee-studies")
 
   passports Passport[] @relation(name: "employee-passports")
 

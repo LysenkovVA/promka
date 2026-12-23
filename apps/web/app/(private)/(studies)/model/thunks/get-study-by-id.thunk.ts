@@ -1,17 +1,13 @@
 "use client"
 
 import { createAsyncThunk } from "@reduxjs/toolkit"
-import { Study } from "../types/study.schema"
 import { ResponseData } from "@/lib/responses/ResponseData"
 import { ThunkConfig } from "@/lib/redux"
 import apiClient from "@/lib/axios/apiClient"
-import { QueryParamsGenerator } from "@/lib/url/searchParams"
+import { Study } from "../types/study.schema"
 
 export interface GetStudyByIdThunkProps {
   studyId: string
-  specializationId: string
-  employeeId?: string
-  certificateId?: string
 }
 
 export const getStudyByIdThunk = createAsyncThunk<
@@ -32,28 +28,9 @@ export const getStudyByIdThunk = createAsyncThunk<
       rejectWithValue("No active workspace id found")
     }
 
-    if (!props.specializationId) {
-      return rejectWithValue("Не задана специализация")
-    }
-
-    if (!props.employeeId && !props.certificateId) {
-      return rejectWithValue("Не задан работник или удостоверение")
-    }
-
-    const params = new QueryParamsGenerator()
-
-    params.setOne("specializationId", props.specializationId)
-
-    if (props.employeeId) {
-      params.setOne("employeeId", props.employeeId)
-    }
-    if (props.certificateId) {
-      params.setOne("certificateId", props.certificateId)
-    }
-
     // Отправляем запрос
     const response = await apiClient(
-      `/workspaces/${activeWorkspaceId}/studies/${props.studyId}${params.toString()}`,
+      `/workspaces/${activeWorkspaceId}/studies/${props.studyId}`,
       {
         method: "GET",
       }

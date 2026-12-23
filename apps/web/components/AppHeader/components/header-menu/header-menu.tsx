@@ -25,7 +25,10 @@ export const HeaderMenu = memo((_) => {
       <BreadcrumbList>
         <BreadcrumbItem>
           <Link href={ROUTE.DASHBOARD.href}>
-            <IconLayoutDashboard className={"size-5! w-fit flex-shrink-0"} />
+            <div className={"flex flex-row items-center justify-center gap-1"}>
+              <IconLayoutDashboard className={"size-5! w-fit flex-shrink-0"} />
+              {path === ROUTE.DASHBOARD.href && <div>{"Мои организации"}</div>}
+            </div>
           </Link>
         </BreadcrumbItem>
         {activeWorkspace?.id && path !== ROUTE.PROFILE.href && (

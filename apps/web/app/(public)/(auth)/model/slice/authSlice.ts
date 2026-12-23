@@ -16,6 +16,7 @@ const initialState: DetailsReduxSchema<IAuthData> = {
       hashedPassword: "",
       emailConfirmed: false,
       phoneNumberConfirmed: false,
+      teamMembers: [],
     },
     activeWorkspaceId: undefined,
   },
@@ -154,14 +155,43 @@ export const authSlice = createSlice({
         state._isInitialized = true
       })
       .addCase(createWorkspaceThunk.fulfilled, (state, action) => {
-        // if (action.payload.data?.id && action.payload.data.teamMembers?.length > 0) {
-        //   const teamMember = action.payload.data.teamMembers?.filter(tm => {return tm.user.})
-        // }
+        if (!state.entityData?.user) {
+          toast.message("Пользователь неизвестен")
+          return
+        }
 
-        toast.message("createWorkspaceThunk в authSlice не обработан")
+        if (!state.entityData?.user?.teamMembers) {
+          state.entityData.user.teamMembers = []
+        }
+
+        if (
+          action.payload.data?.id &&
+          action.payload?.data?.teamMembers &&
+          action.payload?.data?.teamMembers?.length > 0
+        ) {
+          state.entityData.user.teamMembers = [
+            ...state.entityData.user.teamMembers,
+            ...action.payload?.data?.teamMembers,
+          ]
+        }
       })
       .addCase(updateWorkspaceThunk.fulfilled, (state, action) => {
-        toast.message("updateWorkspaceThunk в authSlice не обработан")
+        toast.message("ОБНОВЛЕНИЕ В ИНТЕРФЕЙСЕ НЕ РЕАЛИЗОВАНО")
+        // if (!state?.entityData?.user) {
+        //   toast.message("Пользователь неизвестен")
+        //   return
+        // }
+        //
+        // if (!state.entityData?.user?.teamMembers) {
+        //   state.entityData.user.teamMembers = []
+        // }
+        //
+        // if (
+        //   action.payload.data?.teamMembers &&
+        //   action.payload.data?.teamMembers?.length > 0
+        // ) {
+        //
+        // }
       })
   },
 })

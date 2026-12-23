@@ -29,12 +29,43 @@ export async function GET(
       workspace: { id: id },
       ...(search && {
         OR: [
-          // { number: { contains: search, mode: "insensitive" } },
-          // {
-          //   protocol: {
-          //     number: { contains: search, mode: "insensitive" },
-          //   },
-          // },
+          {
+            specialization: {
+              specializationDirection: {
+                name: { contains: search, mode: "insensitive" },
+              },
+            },
+          },
+          {
+            studyOrganization: {
+              name: { contains: search, mode: "insensitive" },
+            },
+          },
+          {
+            employee: {
+              surname: { contains: search, mode: "insensitive" },
+            },
+          },
+          {
+            employee: {
+              name: { contains: search, mode: "insensitive" },
+            },
+          },
+          {
+            employee: {
+              patronymic: { contains: search, mode: "insensitive" },
+            },
+          },
+          {
+            certificate: {
+              number: { contains: search, mode: "insensitive" },
+            },
+          },
+          {
+            protocol: {
+              number: { contains: search, mode: "insensitive" },
+            },
+          },
         ],
       }),
     }
@@ -49,54 +80,14 @@ export async function GET(
             specializationParameter: true,
           },
         },
-        employees: {
+        employee: {
           include: {
             berth: { include: { berthType: true } },
             department: true,
-            studies: {
-              include: {
-                protocol: {
-                  include: {
-                    workspace: { include: { company: true } },
-                  },
-                },
-              },
-            },
-            workspace: { include: { company: true } },
           },
         },
-        certificates: {
-          include: {
-            study: {
-              include: {
-                studyOrganization: true,
-                specialization: {
-                  include: {
-                    specializationDirection: true,
-                    specializationParameter: true,
-                  },
-                },
-                protocol: {
-                  include: {
-                    workspace: { include: { company: true } },
-                  },
-                },
-              },
-            },
-            employee: {
-              include: {
-                berth: { include: { berthType: true } },
-                department: true,
-              },
-            },
-            workspace: { include: { company: true } },
-          },
-        },
-        protocol: {
-          include: {
-            workspace: { include: { company: true } },
-          },
-        },
+        certificate: true,
+        protocol: true,
         workspace: { include: { company: true } },
       },
       take: Number(take),
@@ -108,15 +99,9 @@ export async function GET(
       where: WHERE,
     })
 
-    let totalDocuments = 0
-    data.forEach((study) => {
-      totalDocuments += study.employees.length ?? 0
-      totalDocuments += study.certificates.length ?? 0
-    })
-
     // @ts-ignore
     return ResponseData.Ok<Study[]>(data, {
-      total: totalDocuments,
+      total: total,
     }).toNextResponse()
   } catch (error) {
     return ServerError.toNextResponse(error)

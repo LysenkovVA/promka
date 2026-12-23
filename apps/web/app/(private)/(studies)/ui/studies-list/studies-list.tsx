@@ -12,7 +12,7 @@ import { useRouter } from "next/navigation"
 import { ListWrapper } from "@/components/list-wrapper/list-wrapper"
 import { useDebounce } from "@/lib/hooks/useDebounce"
 import { getStudiesThunk } from "../../model/thunks/get-studies.thunk"
-import { studiesActions, studiesReducer } from "../../model/slice/studies.slice"
+
 import {
   getStudies,
   getStudiesHasMore,
@@ -21,7 +21,8 @@ import {
   getStudiesSearch,
   getStudiesTotalCount,
 } from "../../model/selectors/studies.selectors"
-import { StudyCardList } from "@/Studies/ui/study-card-list/study-card-list"
+import { studiesActions, studiesReducer } from "../../model/slice/studies.slice"
+import { StudyCard } from "@/Studies/ui/study-card/study-card"
 
 export const StudiesList = memo(() => {
   const dispatch = useAppDispatch()
@@ -73,14 +74,25 @@ export const StudiesList = memo(() => {
         title={`Обучение в ${auth?.activeWorkspace?.company?.name}`}
         itemsCount={totalCount}
         onAddClick={() => {
-          router.push(`/workspaces/${auth?.activeWorkspace?.id}/studies/create`)
+          router.push(
+            `/workspaces/${auth?.activeWorkspace?.id}/studies/list/create`
+          )
         }}
         searchable
         searchValue={searchValue}
         onSearchChange={onSearchChange}
-        isSearching={searchValue.length > 0 && isLoading}
+        isSearching={searchValue?.length > 0 && isLoading}
       >
-        <StudyCardList studies={data} />
+        {data && data?.length > 0 && (
+          <div className={"grid grid-cols-3 gap-3"}>
+            {/*{data?.map((study) => (*/}
+            {/*  <StudyCard key={study?.id} study={study} />*/}
+            {/*))}*/}
+            {data.map((study) => (
+              <StudyCard key={study?.id} study={study} />
+            ))}
+          </div>
+        )}
       </ListWrapper>
     </DynamicModuleLoader>
   )

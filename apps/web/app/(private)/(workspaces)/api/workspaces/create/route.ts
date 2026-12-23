@@ -40,6 +40,9 @@ export async function POST(
           include: {
             user: true,
             workspacePermissions: true,
+            workspace: {
+              include: { company: true },
+            },
           },
         },
         company: true,

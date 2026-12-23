@@ -15,12 +15,10 @@ import {
   getStudyDetailsError,
   getStudyDetailsIsFetching,
   getStudyDetailsIsInitialized,
-} from "@/Studies/model/selectors/study-details.selectors"
-import { getStudyByIdThunk } from "@/Studies/model/thunks/get-study-by-id.thunk"
-import { studyDetailsReducer } from "@/Studies/model/slice/study-details.slice"
-import { Avatar } from "@workspace/ui/components/avatar"
-import { EmployeeHelper } from "@/Employees"
-import { SpecializationHelper } from "@/Specializations"
+} from "../../model/selectors/study-details.selectors"
+import { studyDetailsReducer } from "../../model/slice/study-details.slice"
+import { EmployeeNameAndAvatar } from "@/Employees"
+import { SpecializationDetails } from "@/Specializations"
 import { CertificateHelper } from "@/Certificates"
 import { ProtocolHelper } from "@/Protocols"
 import { Separator } from "@workspace/ui/components/separator"
@@ -30,16 +28,15 @@ import {
   IconSchool,
 } from "@tabler/icons-react"
 import { MockFileCopies } from "@/components/mock-file-copies"
+import { getStudyByIdThunk } from "../../model/thunks/get-study-by-id.thunk"
+import { StudyDetailsForm } from "@/Studies/ui/study-details-form/study-details-form"
 
 export interface StudyDetailsProps {
   studyId: string
-  specializationId: string
-  employeeId?: string
-  certificateId?: string
 }
 
 export const StudyDetails = memo((props: StudyDetailsProps) => {
-  const { studyId, specializationId, employeeId, certificateId } = props
+  const { studyId } = props
 
   const [isEdit, setIsEdit] = useState(false)
 
@@ -59,21 +56,10 @@ export const StudyDetails = memo((props: StudyDetailsProps) => {
       dispatch(
         getStudyByIdThunk({
           studyId: studyId,
-          specializationId,
-          employeeId,
-          certificateId,
         })
       )
     }
-  }, [
-    certificateId,
-    dispatch,
-    employeeId,
-    isInitialized,
-    isLoading,
-    specializationId,
-    studyId,
-  ])
+  }, [dispatch, isInitialized, isLoading, studyId])
 
   const onDeleteCallback = useCallback(async () => {
     toast.error("OnDeleteCallback", {
@@ -131,63 +117,27 @@ export const StudyDetails = memo((props: StudyDetailsProps) => {
         title={"Обучение"}
       >
         {isEdit ? (
-          <div>Тут форма редактирования</div>
+          <StudyDetailsForm
+            studyId={studyId}
+            onSubmit={() => {
+              setIsEdit(false)
+            }}
+            submitRef={hiddenSubmitInputRef}
+          />
         ) : (
-          // <EmployeeDetailsForm
-          //   onSubmit={() => {
-          //     setIsEdit(false)
-          //   }}
-          //   submitRef={hiddenSubmitInputRef}
-          //   employeeId={employeeId}
-          // />
           <div
             className={"flex w-full flex-col items-start justify-start gap-3"}
           >
             {/* СПЕЦИАЛИЗАЦИЯ */}
-            <div className={"flex items-center justify-center gap-1"}>
-              <div className={"text-2xl font-bold"}>
-                {data?.specialization?.specializationDirection?.name}
-              </div>
-              {data?.specialization?.specializationParameter?.id && (
-                <div className={"text-2xl font-bold"}>
-                  {`(${SpecializationHelper.getParameter(
-                    data?.specialization
-                  )})`.toLowerCase()}
-                </div>
-              )}
-              {/* СРОК ДЕЙСТВИЯ */}
-              <div className={"rounded-lg border bg-muted p-1 text-xs"}>
-                {SpecializationHelper.getDurationString(data?.specialization)}
-              </div>
-              {/* КОГДА ЗАКОНЧИТСЯ */}
-              {data?.specialization?.durationAtMonths !== 0 && (
-                <div
-                  className={
-                    "rounded-lg border p-1 text-xs text-muted-foreground"
-                  }
-                >
-                  {SpecializationHelper.getEstimatedTimeString(
-                    data?.specialization,
-                    data?.certificates?.[0]?.date
-                  )}
-                </div>
-              )}
-            </div>
+            {data?.specialization?.id && (
+              <SpecializationDetails
+                specialization={data?.specialization}
+                dateForCalculateEstimation={data?.certificate?.date}
+              />
+            )}
             {/* СОТРУДНИК */}
-            {(data?.employees?.[0]?.id ||
-              data?.certificates?.[0]?.employee?.id) && (
-              <div
-                className={"flex items-center justify-center gap-2 font-light"}
-              >
-                <Avatar size={"default"} />
-                <div className={"text-sm"}>
-                  {EmployeeHelper.getFullName(
-                    data?.employees?.[0]?.id
-                      ? data?.employees?.[0]
-                      : data?.certificates?.[0]?.employee
-                  )}
-                </div>
-              </div>
+            {data?.employee?.id && (
+              <EmployeeNameAndAvatar employee={data?.employee} />
             )}
             <Separator />
             {/* МЕСТО ОБУЧЕНИЯ */}
@@ -200,7 +150,7 @@ export const StudyDetails = memo((props: StudyDetailsProps) => {
               </div>
             </div>
             {/* УДОСТОВЕРЕНИЕ */}
-            {data?.certificates?.[0]?.id && (
+            {data?.certificate?.id && (
               <div className={"flex flex-col items-start justify-start gap-2"}>
                 <div className={"flex items-center justify-center gap-2"}>
                   <IconCertificate />
@@ -211,7 +161,7 @@ export const StudyDetails = memo((props: StudyDetailsProps) => {
                 <div
                   className={"flex flex-col items-start justify-center gap-1"}
                 >
-                  {CertificateHelper.getNumberAndDate(data?.certificates?.[0])}
+                  {CertificateHelper.getNumberAndDate(data?.certificate)}
                 </div>
                 <MockFileCopies />
               </div>

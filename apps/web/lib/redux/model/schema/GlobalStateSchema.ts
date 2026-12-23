@@ -20,11 +20,12 @@ import { SpecializationParameter } from "@/SpecializationParameters"
 import { SpecializationParametersFilters } from "@/SpecializationParameters/model/types/specialization-parameter.filters"
 import { SpecializationDirection } from "@/SpecializationDirections"
 import { SpecializationDirectionsFilters } from "@/SpecializationDirections/model/types/specialization-direction.filters"
-import { Study } from "@/Studies/model/types/study.schema"
-import { StudyFilters } from "@/Studies/model/types/study.filters"
-import { Protocol } from "@/Protocols"
+import { Protocol, ProtocolFilters } from "@/Protocols"
 import { Citizenship } from "@/Citizenships"
 import { CitizenshipFilters } from "@/app/(private)/(citizenships)/model/types/citizenship.filters"
+import { Certificate, CertificateFilters } from "@/Certificates"
+import { Study } from "@/Studies/model/types/study.schema"
+import { StudyFilters } from "@/Studies/model/types/study.filters"
 
 /**
  * Схема глобального состояния
@@ -76,6 +77,11 @@ export interface GlobalStateSchema {
 
   // Протоколы
   protocolDetailsSchema?: DetailsReduxSchema<Protocol>
+  protocolsSchema?: ListReduxSchema<Protocol, ProtocolFilters>
+
+  // Удостоверения
+  certificateDetailsSchema?: DetailsReduxSchema<Certificate>
+  certificatesSchema?: ListReduxSchema<Certificate, CertificateFilters>
 
   // Образовательные организации
   studyOrganizationDetailsSchema?: DetailsReduxSchema<StudyOrganization>

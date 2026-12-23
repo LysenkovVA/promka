@@ -3,7 +3,14 @@ import {
   CertificateSchema,
 } from "./model/types/certificate.schema"
 import { CertificateHelper } from "./model/helpers/certificate-helper"
-import { FormCollectionCertificates } from "./ui/form-collection-certificates/form-collection-certificates"
+import { FormCollectionItems } from "./ui/form-collection-certificates/form-collection-items"
+import { CertificateFilters } from "./model/types/certificate.filters"
+import { FieldCertificate } from "./ui/field-certificate/field-certificate"
 
-export { CertificateSchema, CertificateHelper, FormCollectionCertificates }
-export type { Certificate }
+export {
+  CertificateSchema,
+  CertificateHelper,
+  FormCollectionItems,
+  FieldCertificate,
+}
+export type { Certificate, CertificateFilters }

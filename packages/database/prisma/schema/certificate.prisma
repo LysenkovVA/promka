@@ -6,11 +6,9 @@ model Certificate {
   number String
   date   DateTime
 
-  study   Study  @relation(name: "study-certificates", fields: [studyId], references: [id], onDelete: Cascade)
-  studyId String
-
-  employee   Employee @relation(name: "employee-certificates", fields: [employeeId], references: [id], onDelete: Cascade)
-  employeeId String
+  // Обучение (один-к-одному)
+  study   Study  @relation(name: "certificate-study", fields: [studyId], references: [id], onDelete: Cascade)
+  studyId String @unique
 
   // Рабочее пространство
   workspace   Workspace? @relation(name: "workspace-certificates", fields: [workspaceId], references: [id], onDelete: Cascade)

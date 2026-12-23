@@ -1,82 +1,95 @@
 "use client"
 
-import { memo } from "react"
-import { Specialization, SpecializationHelper } from "@/Specializations"
+import React, { memo, useCallback } from "react"
+import { SpecializationHelper } from "@/Specializations"
 import { Avatar } from "@workspace/ui/components/avatar"
-import { Employee, EmployeeHelper } from "@/Employees"
+import { EmployeeHelper } from "@/Employees"
+import { Study } from "../../model/types/study.schema"
+import { CertificateHelper } from "@/Certificates"
+import { ProtocolHelper } from "@/Protocols"
+import { useRouter } from "next/navigation"
+import { useAuth } from "@/app/(public)/(auth)"
+import { IconCertificate, IconCheckupList } from "@tabler/icons-react"
+import { Separator } from "@workspace/ui/components/separator"
 
 export interface StudyCardProps {
-  // type: "CERTIFICATE" | "PROTOCOL"
-  // documentNumber: string
-  certificateNumber?: string
-  protocolNumber?: string
-  studyOrganization: string
-  specialization: Specialization
-  employee?: Employee
+  study: Study
   onClick?: () => void
 }
 
 export const StudyCard = memo((props: StudyCardProps) => {
-  const {
-    studyOrganization,
-    specialization,
-    employee,
-    certificateNumber = undefined,
-    protocolNumber = undefined,
-    onClick,
-  } = props
+  const { study, onClick } = props
+
+  const { activeWorkspace } = useAuth()
+  const router = useRouter()
+
+  const onClickCallback = useCallback(() => {
+    if (activeWorkspace?.id) {
+      router.push(`/workspaces/${activeWorkspace.id}/studies/${study.id}`)
+    }
+    onClick?.()
+  }, [activeWorkspace?.id, onClick, router, study?.id])
 
   return (
     <div
-      className={`flex flex-col items-center justify-center gap-0 rounded-lg border p-2 ${SpecializationHelper.bgColor(specialization, new Date())} ${onClick ? "cursor-pointer" : "cursor-auto"}`}
-      onClick={onClick}
+      className={`flex flex-col items-center justify-center gap-0 rounded-lg border p-2 ${SpecializationHelper.bgColor(study?.specialization, new Date())} cursor-pointer`}
+      onClick={onClickCallback}
     >
-      <div className={"text-xs"}>{studyOrganization}</div>
-      {(certificateNumber || protocolNumber) && (
-        <div className={"flex items-center justify-center gap-1"}>
-          <div className={"rounded-lg border bg-muted p-1 text-xs"}>
-            {certificateNumber
-              ? "Удостоверение".toLowerCase()
-              : "Протокол".toLowerCase()}
-          </div>
-          <div className={"rounded-lg border bg-muted p-1 text-xs"}>
-            {certificateNumber ?? protocolNumber}
-          </div>
+      <div className={"text-xs"}>
+        {study?.studyOrganization?.id
+          ? study?.studyOrganization?.name
+          : study?.workspace?.company?.name}
+      </div>
+      {(study?.certificate?.id || study?.protocol?.id) && (
+        <div
+          className={
+            "flex flex-row items-center justify-center gap-1 rounded-lg border bg-muted p-0.5 text-xs font-light"
+          }
+        >
+          {study?.certificate?.id ? (
+            <IconCertificate className={"size-4"} />
+          ) : (
+            <IconCheckupList className={"size-4"} />
+          )}
+          {study?.certificate?.id
+            ? CertificateHelper.getNumberAndDate(study?.certificate)
+            : ProtocolHelper.getNumberAndDate(study?.protocol)}
         </div>
       )}
-      {!certificateNumber && !protocolNumber && (
+      {!study?.certificate?.id && !study?.protocol?.id && (
         <div
           className={
             "rounded-lg border border-destructive p-1 text-xs text-destructive"
           }
         >
-          {"подтверждающие документы отсутствуют"}
+          {"не подтверждено"}
         </div>
       )}
 
       <div className={"mt-2 flex items-center justify-center gap-1"}>
-        <div className={"text-lg font-bold"}>
-          {specialization.specializationDirection.name}
+        <div className={"text-xl font-bold"}>
+          {study?.specialization?.specializationDirection?.name}
         </div>
-        {specialization.specializationParameter?.id && (
-          <div className={"text-lg font-bold"}>
+        {study?.specialization?.specializationParameter?.id && (
+          <div className={"text-xl font-bold"}>
             {`(${SpecializationHelper.getParameter(
-              specialization
+              study?.specialization
             )})`.toLowerCase()}
           </div>
         )}
       </div>
-      {employee?.id && (
+      <div className={"rounded-lg border bg-muted p-0.5 text-xs"}>
+        {SpecializationHelper.getDurationString(study?.specialization)}
+      </div>
+      <Separator className={"mt-2"} />
+      {study?.employee?.id && (
         <div
           className={"mt-2 flex items-center justify-center gap-1 font-light"}
         >
           <Avatar size={"sm"} />
-          {EmployeeHelper.getFullName(employee)}
+          {EmployeeHelper.getFullName(study?.employee)}
         </div>
       )}
-      <div className={"rounded-lg border bg-muted p-1 text-xs"}>
-        {SpecializationHelper.getDurationString(specialization)}
-      </div>
     </div>
   )
 })

@@ -96,7 +96,7 @@ export const SpecializationDetailsForm = memo(
               ).unwrap()
 
               if (result.isOk) {
-                toast.success("Новый тип удостоверения добавлен", {
+                toast.success("Новая специализация добавлена", {
                   position: "top-center",
                   style: {
                     color: "green",
@@ -170,10 +170,13 @@ export const SpecializationDetailsForm = memo(
                     form={methods}
                     path={"specializationParameter"}
                     label={"Параметр"}
+                    description={"Например, 'Разряд'"}
                   />
                   <FieldInput
                     name={"specializationParameterValue"}
                     label={"Значение"}
+                    placeholder={"Укажите значение"}
+                    description={"Например, '1'"}
                   />
                 </div>
               )}
@@ -181,7 +184,7 @@ export const SpecializationDetailsForm = memo(
                 control={methods.control}
                 path={"durationAtMonths"}
                 label={"Срок действия"}
-                description={"Укажите срок действия типа удостоверения"}
+                // description={"Укажите срок действия типа удостоверения"}
               />
             </FieldGroup>
             <FieldGroup>

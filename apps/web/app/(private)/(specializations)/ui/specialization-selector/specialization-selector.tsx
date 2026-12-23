@@ -22,21 +22,7 @@ import { SpecializationEditDialog } from "../specialization-edit-dialog/speciali
 import { toast } from "sonner"
 import { useAuth } from "@/app/(public)/(auth)"
 import { deleteSpecializationThunk } from "../../model/thunks/delete-specialization.thunk"
-
-function monthsToText(durationAtMonths: number) {
-  switch (durationAtMonths) {
-    case 0:
-      return "Бессрочное"
-    case 12:
-      return "действует 1 год"
-    case 36:
-      return "действует 3 года"
-    case 60:
-      return "действует 5 лет"
-    default:
-      return `действует ${durationAtMonths} мес.`
-  }
-}
+import { SpecializationItem } from "../specialization-item/specialization-item"
 
 export interface SpecializationSelectorProps {
   value: Specialization | null
@@ -80,50 +66,7 @@ export const SpecializationSelector = memo(
       (renderValue?: Specialization | null) => {
         if (!renderValue?.id) return null
 
-        return (
-          <div
-            className={"flex w-full flex-col items-start justify-center gap-2"}
-          >
-            <div
-              className={
-                "flex w-full flex-row items-center justify-start gap-1"
-              }
-            >
-              <div className={"font-bold"}>
-                {renderValue?.specializationDirection?.name}
-              </div>
-              {renderValue.hasParameter ? (
-                <div
-                  className={"text-xs text-green-400"}
-                >{`${renderValue?.specializationParameter?.name} ${renderValue.specializationParameterValue}`}</div>
-              ) : null}
-            </div>
-            <div
-              className={"flex w-fit flex-row items-start justify-start gap-2"}
-            >
-              <div
-                className={
-                  "rounded-lg border bg-muted p-1 text-xs text-muted-foreground"
-                }
-              >
-                {`${monthsToText(renderValue.durationAtMonths)}`}
-              </div>
-              {renderValue.validAtOrganizationOnly ? (
-                <div
-                  className={
-                    "rounded-lg border bg-muted p-1 text-xs text-amber-500"
-                  }
-                >{`только внутри организации`}</div>
-              ) : (
-                <div
-                  className={
-                    "rounded-lg border bg-muted p-1 text-xs text-green-500"
-                  }
-                >{`во всех организациях`}</div>
-              )}
-            </div>
-          </div>
-        )
+        return <SpecializationItem item={renderValue} />
       },
       []
     )

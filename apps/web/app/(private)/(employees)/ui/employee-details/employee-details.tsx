@@ -40,13 +40,10 @@ import { EmployeeDetailsForm } from "@/Employees/ui/employee-details-form/employ
 import { DetailsWrapper } from "@/components/details-wrapper/details-wrapper"
 import { getEmployeeByIdThunk } from "@/Employees/model/thunks/get-employee-by-id.thunk"
 import { formatPhoneNumberIntl } from "react-phone-number-input"
-import { StudyCardList } from "@/Studies/ui/study-card-list/study-card-list"
 import { Alert, AlertTitle } from "@workspace/ui/components/alert"
-import { Study } from "@/Studies/model/types/study.schema"
-import { getStudiesByEmployeeIdThunk } from "@/Employees/model/thunks/get-studies-by-employee-id.thunk"
-import { ResponseData } from "@/lib/responses/ResponseData"
 import { PassportHelper } from "@/Passports"
 import { DiplomaHelper } from "@/Diplomas"
+import { StudyCard } from "@/Studies/ui/study-card/study-card"
 
 export interface EmployeeDetailsProps {
   employeeId?: string
@@ -56,9 +53,6 @@ export const EmployeeDetails = memo((props: EmployeeDetailsProps) => {
   const { employeeId } = props
 
   const [isEdit, setIsEdit] = useState(false)
-  const [employeeStudies, setEmployeeStudies] = useState<Study[] | undefined>(
-    undefined
-  )
 
   const dispatch = useAppDispatch()
   const data = useAppSelector(getEmployeeDetailsData)
@@ -76,22 +70,6 @@ export const EmployeeDetails = memo((props: EmployeeDetailsProps) => {
       dispatch(getEmployeeByIdThunk({ employeeId: employeeId }))
     }
   }, [dispatch, employeeId, isInitialized, isLoading])
-
-  useEffect(() => {
-    if (employeeId) {
-      dispatch(getStudiesByEmployeeIdThunk({ employeeId: employeeId })).then(
-        (result) => {
-          if (result.meta.requestStatus === "fulfilled") {
-            const responseData = result.payload as ResponseData<Study[]>
-
-            if (responseData.isOk) {
-              setEmployeeStudies(responseData.data)
-            }
-          }
-        }
-      )
-    }
-  }, [dispatch, employeeId])
 
   const onDeleteCallback = useCallback(async () => {
     try {
@@ -323,12 +301,18 @@ export const EmployeeDetails = memo((props: EmployeeDetailsProps) => {
                 </ItemContent>
               </Item>
             )}
-            {employeeStudies && employeeStudies?.length > 0 ? (
+            {data?.studies && data?.studies?.length > 0 ? (
               <div className={"mt-2 flex w-full flex-col gap-2"}>
                 <div className={"text-lg text-muted-foreground"}>
                   {"Обучение"}
                 </div>
-                <StudyCardList studies={employeeStudies} hideEmployeeInfo />
+                {data?.studies && data.studies.length > 0 && (
+                  <div className={"grid grid-cols-3 gap-3"}>
+                    {data.studies.map((study) => (
+                      <StudyCard key={study.id} study={study} />
+                    ))}
+                  </div>
+                )}
               </div>
             ) : (
               <Alert className={`mt-2 border-blue-300 p-2`}>

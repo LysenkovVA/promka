@@ -1,0 +1,45 @@
+"use server"
+
+import { NextRequest, NextResponse } from "next/server"
+import { ResponseData } from "@/lib/responses/ResponseData"
+import { checkAuthForWorkspace } from "@/app/(public)/(auth)"
+import { validateObject } from "@/lib/zod/validateObject"
+import { prisma } from "@workspace/database/prisma"
+import {
+  Certificate,
+  CertificateSchema,
+} from "../../../../../model/types/certificate.schema"
+import { ServerError } from "@/lib/responses/ServerError"
+
+export async function POST(
+  request: NextRequest,
+  props: { params: Promise<{ id: string }> }
+): Promise<NextResponse<ResponseData<Certificate | undefined>>> {
+  try {
+    const { id } = await props.params
+
+    // Проверяем доступы пользователя
+    await checkAuthForWorkspace(id)
+
+    const formData = await request.formData()
+    const entityToSave = JSON.parse(formData.get("entity-data") as string)
+
+    const validatedData = await validateObject(CertificateSchema, entityToSave)
+
+    const createdData = await prisma.certificate.create({
+      data: {
+        number: validatedData.number,
+        date: validatedData.date,
+        study: { connect: { id: validatedData.study.id! } },
+        workspace: {
+          connect: { id: id },
+        },
+      },
+    })
+
+    // @ts-ignore
+    return ResponseData.Ok<Certificate>(createdData).toNextResponse()
+  } catch (error) {
+    return ServerError.toNextResponse(error)
+  }
+}

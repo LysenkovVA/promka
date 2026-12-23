@@ -8,6 +8,7 @@ import { EmployeeHelper } from "./helpers/employee-helper"
 import { FieldSnils } from "./ui/field-snils/field-snils"
 import { FieldPhone } from "./ui/field-phone/field-phone"
 import { FormCollectionEmployees } from "./ui/form-collection-employees/form-collection-employees"
+import { EmployeeNameAndAvatar } from "./ui/employee-name-and-avatar/employee-name-and-avatar"
 
 export {
   EmployeeSchema,
@@ -19,5 +20,6 @@ export {
   FieldPhone,
   FieldSnils,
   FormCollectionEmployees,
+  EmployeeNameAndAvatar,
 }
 export type { Employee, EmployeeFilters }

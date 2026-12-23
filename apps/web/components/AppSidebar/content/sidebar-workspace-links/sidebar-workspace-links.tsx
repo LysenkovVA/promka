@@ -1,6 +1,6 @@
 "use client"
 
-import { memo } from "react"
+import { memo, useEffect, useState } from "react"
 import {
   SidebarGroup,
   SidebarGroupContent,
@@ -8,8 +8,8 @@ import {
 } from "@workspace/ui/components/sidebar"
 import Link from "next/link"
 import { IconId, IconUsers } from "@tabler/icons-react"
-import { generateWorkspaceRoutes } from "@/config/workspace-routes"
 import { useAuth } from "@/app/(public)/(auth)/model/hooks/useAuth"
+import { generateWorkspaceRoutes } from "@/config/workspace-routes"
 
 export interface SidebarWorkspaceLinksProps {}
 
@@ -17,9 +17,25 @@ export const SidebarWorkspaceLinks = memo(
   (props: SidebarWorkspaceLinksProps) => {
     const { activeWorkspace } = useAuth()
 
-    const workspaceRoutes = activeWorkspace
-      ? generateWorkspaceRoutes(activeWorkspace.id)
-      : null
+    const [workspaceRoutes, setWorkspaceRoutes] = useState<Record<
+      string,
+      {
+        href: string
+        name: string
+      }
+    > | null>(null)
+
+    // const workspaceRoutes = activeWorkspace
+    //   ? generateWorkspaceRoutes(activeWorkspace.id)
+    //   : null
+
+    useEffect(() => {
+      if (activeWorkspace?.id) {
+        setWorkspaceRoutes(generateWorkspaceRoutes(activeWorkspace.id))
+      } else {
+        setWorkspaceRoutes(null)
+      }
+    }, [activeWorkspace?.id])
 
     return (
       <SidebarGroup className={"mt-4"}>
@@ -32,24 +48,28 @@ export const SidebarWorkspaceLinks = memo(
           >
             {workspaceRoutes && (
               <>
-                <Link
-                  className={
-                    "m-auto flex w-full flex-row items-center justify-start gap-1"
-                  }
-                  href={workspaceRoutes.EMPLOYEES.href}
-                >
-                  <IconUsers className="size-4" />
-                  <div>{workspaceRoutes.EMPLOYEES.name}</div>
-                </Link>
-                <Link
-                  className={
-                    "m-auto flex w-full flex-row items-center justify-start gap-1"
-                  }
-                  href={workspaceRoutes.STUDIES.href}
-                >
-                  <IconId className="size-4" />
-                  <div>{workspaceRoutes.STUDIES.name}</div>
-                </Link>
+                {workspaceRoutes?.EMPLOYEES && (
+                  <Link
+                    className={
+                      "m-auto flex w-full flex-row items-center justify-start gap-1"
+                    }
+                    href={workspaceRoutes.EMPLOYEES.href}
+                  >
+                    <IconUsers className="size-4" />
+                    <div>{workspaceRoutes.EMPLOYEES.name}</div>
+                  </Link>
+                )}
+                {workspaceRoutes.STUDIES && (
+                  <Link
+                    className={
+                      "m-auto flex w-full flex-row items-center justify-start gap-1"
+                    }
+                    href={workspaceRoutes.STUDIES.href}
+                  >
+                    <IconId className="size-4" />
+                    <div>{workspaceRoutes.STUDIES.name}</div>
+                  </Link>
+                )}
               </>
             )}
           </div>
