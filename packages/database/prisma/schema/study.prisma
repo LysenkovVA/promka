@@ -12,7 +12,7 @@ model Study {
   studyOrganizationId String?
 
   // Специализация
-  specialization   Specialization @relation(name: "specialization-studies", fields: [specializationId], references: [id], onDelete: Cascade)
+  specialization   Specialization @relation(name: "specialization-studies", fields: [specializationId], references: [id], onDelete: Restrict)
   specializationId String
 
   // Сотрудник

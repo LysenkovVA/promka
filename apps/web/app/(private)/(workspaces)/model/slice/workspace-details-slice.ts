@@ -7,7 +7,9 @@ import { getWorkspaceByIdThunk } from "../thunks/get-workspace-by-id-thunk"
 import { updateWorkspaceThunk } from "../thunks/update-workspace.thunk"
 
 const initialState: DetailsReduxSchema<Workspace> = {
-  entityData: { company: { name: "" } },
+  entityData: {
+    company: { companyType: "ORGANIZATION", fullName: "", shortName: "" },
+  },
   error: "",
   isFetching: false,
   isSaving: false,
@@ -32,7 +34,9 @@ export const workspaceDetailsSlice = createSlice({
         state.isFetching = true
         state.isSaving = false
         state.error = ""
-        state.entityData = { company: { name: "" } }
+        state.entityData = {
+          company: { companyType: "ORGANIZATION", fullName: "", shortName: "" },
+        }
         state._isInitialized = false
       })
       .addCase(getWorkspaceByIdThunk.fulfilled, (state, action) => {
@@ -46,7 +50,9 @@ export const workspaceDetailsSlice = createSlice({
         state.isFetching = false
         state.isSaving = false
         state.error = action.payload
-        state.entityData = { company: { name: "" } }
+        state.entityData = {
+          company: { companyType: "ORGANIZATION", fullName: "", shortName: "" },
+        }
         state._isInitialized = true
       })
       .addCase(updateWorkspaceThunk.fulfilled, (state, action) => {
@@ -57,7 +63,9 @@ export const workspaceDetailsSlice = createSlice({
           ...state.entityData,
           company: {
             id: action.payload.data?.company.id!,
-            name: action.payload.data?.company.name!,
+            companyType: action.payload.data?.company.companyType!,
+            fullName: action.payload.data?.company.fullName!,
+            shortName: action.payload.data?.company.shortName!,
           },
         }
         state._isInitialized = true

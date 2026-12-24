@@ -30,6 +30,7 @@ import {
 import { MockFileCopies } from "@/components/mock-file-copies"
 import { getStudyByIdThunk } from "../../model/thunks/get-study-by-id.thunk"
 import { StudyDetailsForm } from "@/Studies/ui/study-details-form/study-details-form"
+import { deleteStudyThunk } from "@/Studies/model/thunks/delete-study.thunk"
 
 export interface StudyDetailsProps {
   studyId: string
@@ -62,36 +63,32 @@ export const StudyDetails = memo((props: StudyDetailsProps) => {
   }, [dispatch, isInitialized, isLoading, studyId])
 
   const onDeleteCallback = useCallback(async () => {
-    toast.error("OnDeleteCallback", {
-      position: "top-center",
-      style: { color: "tomato" },
-    })
-    // try {
-    //   if (auth.activeWorkspace.id && employeeId) {
-    //     const result = await dispatch(
-    //       deleteEmployeeThunk({
-    //         employeeId: employeeId,
-    //         workspaceId: auth.activeWorkspace.id,
-    //       })
-    //     ).unwrap()
-    //
-    //     if (result.isOk) {
-    //       toast.success(`Сотрудник '${data?.surname}' удалён`, {
-    //         position: "top-center",
-    //         style: {
-    //           color: "green",
-    //         },
-    //       })
-    //       router.back()
-    //     }
-    //   }
-    // } catch (error) {
-    //   toast.error((error as string) ?? "Ошибка", {
-    //     position: "top-center",
-    //     style: { color: "tomato" },
-    //   })
-    // }
-  }, [])
+    try {
+      if (auth.activeWorkspace.id && studyId) {
+        const result = await dispatch(
+          deleteStudyThunk({
+            studyId: studyId,
+            workspaceId: auth.activeWorkspace.id,
+          })
+        ).unwrap()
+
+        if (result.isOk) {
+          toast.success(`Обучение удалено`, {
+            position: "top-center",
+            style: {
+              color: "green",
+            },
+          })
+          router.back()
+        }
+      }
+    } catch (error) {
+      toast.error((error as string) ?? "Ошибка", {
+        position: "top-center",
+        style: { color: "tomato" },
+      })
+    }
+  }, [auth?.activeWorkspace?.id, dispatch, router, studyId])
 
   return (
     <DynamicModuleLoader
@@ -146,7 +143,7 @@ export const StudyDetails = memo((props: StudyDetailsProps) => {
               <div className={"text-lg text-accent-foreground"}>
                 {data?.studyOrganization?.id
                   ? data?.studyOrganization.name
-                  : data?.workspace?.company?.name}
+                  : data?.workspace?.company?.shortName}
               </div>
             </div>
             {/* УДОСТОВЕРЕНИЕ */}

@@ -55,8 +55,8 @@ function FieldStudyOrganizationInner<TFieldValues extends FieldValues>(
               }}
               onBlur={onBlur}
             >
-              {auth?.activeWorkspace?.company.name
-                ? `В ${auth?.activeWorkspace?.company.name}`
+              {auth?.activeWorkspace?.company.shortName
+                ? `В ${auth?.activeWorkspace?.company.shortName}`
                 : "Текущая организация не определена"}
             </TabsTrigger>
             <TabsTrigger

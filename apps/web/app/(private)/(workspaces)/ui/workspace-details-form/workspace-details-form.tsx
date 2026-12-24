@@ -5,7 +5,7 @@ import { FormProvider, useForm } from "react-hook-form"
 import { Workspace } from "../../model/types/workspace.schema"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { FieldInput } from "@/components/form/field-input/field-input"
-import { FieldGroup } from "@workspace/ui/components/field"
+import { FieldDescription, FieldGroup } from "@workspace/ui/components/field"
 import { z } from "zod/v4"
 import {
   DynamicModuleLoader,
@@ -24,6 +24,8 @@ import { updateWorkspaceThunk } from "../../model/thunks/update-workspace.thunk"
 import { workspaceDetailsReducer } from "../../model/slice/workspace-details-slice"
 import { getWorkspaceByIdThunk } from "../../model/thunks/get-workspace-by-id-thunk"
 import { createWorkspaceThunk } from "../../model/thunks/create-workspace.thunk"
+import { FieldTextArea } from "@/components/form/field-text-area/field-text-area"
+import { FieldCompanyType } from "@/Workspaces/ui/workspace-details-form/field-company-type/field-company-type"
 
 export interface WorkspaceDetailsFormProps {
   submitRef: RefObject<HTMLInputElement | null>
@@ -64,7 +66,22 @@ export const WorkspaceDetailsForm = memo((props: WorkspaceDetailsFormProps) => {
 
   useEffect(() => {
     methods.reset({
-      company: { id: data?.company.id, name: data?.company.name },
+      company: {
+        id: data?.company.id,
+        companyType: data?.company?.companyType,
+        fullName: data?.company?.fullName,
+        shortName: data?.company?.shortName,
+        inn: data?.company?.inn,
+        kpp: data?.company?.kpp,
+        ogrn: data?.company?.ogrn,
+        registeredAddress: data?.company?.registeredAddress,
+        actualAddress: data?.company?.actualAddress,
+        mailingAddress: data?.company?.mailingAddress,
+        bankName: data?.company?.bankName,
+        bik: data?.company?.bik,
+        currentAccount: data?.company?.currentAccount,
+        correspondentAccount: data?.company?.correspondentAccount,
+      },
     })
   }, [data, methods])
 
@@ -138,11 +155,77 @@ export const WorkspaceDetailsForm = memo((props: WorkspaceDetailsFormProps) => {
           }}
         >
           <FieldGroup>
-            <FieldInput
+            {/* Переключалка работает, но пока что она неактивна в связи с отсутствием функционала для УЦ */}
+            <FieldCompanyType name={"company.companyType"} disabled={true} />
+          </FieldGroup>
+          <FieldGroup className={"grid grid-cols-2 gap-2"}>
+            <FieldTextArea
               required={true}
-              name={"company.name"}
-              label={"Название организации"}
-              placeholder={"Укажите название"}
+              name={"company.fullName"}
+              label={"Полное название"}
+              placeholder={"Укажите полное название"}
+            />
+            <FieldTextArea
+              required={true}
+              name={"company.shortName"}
+              label={"Сокращенное название"}
+              placeholder={"Укажите сокращенное название"}
+            />
+          </FieldGroup>
+          <FieldDescription>{"Учётные реквизиты"}</FieldDescription>
+          <FieldGroup className={"grid grid-cols-3 gap-2"}>
+            <FieldInput
+              name={"company.inn"}
+              label={"ИНН"}
+              placeholder={"Укажите ИНН"}
+            />
+            <FieldInput
+              name={"company.kpp"}
+              label={"КПП"}
+              placeholder={"Укажите КПП"}
+            />
+            <FieldInput
+              name={"company.ogrn"}
+              label={"ОГРН"}
+              placeholder={"Укажите ОГРН"}
+            />
+            <FieldTextArea
+              name={"company.registeredAddress"}
+              label={"Юридический адрес"}
+              placeholder={"Укажите юридический адрес"}
+            />
+            <FieldTextArea
+              name={"company.actualAddress"}
+              label={"Фактический адрес"}
+              placeholder={"Укажите фактический адрес"}
+            />
+            <FieldTextArea
+              name={"company.mailingAddress"}
+              label={"Почтовый адрес"}
+              placeholder={"Укажите почтовый адрес"}
+            />
+          </FieldGroup>
+          <FieldDescription>{"Банковские реквизиты"}</FieldDescription>
+          <FieldGroup className={"grid grid-cols-2 gap-2"}>
+            <FieldInput
+              name={"company.bankName"}
+              label={"Название банка"}
+              placeholder={"Укажите название банка"}
+            />
+            <FieldInput
+              name={"company.currentAccount"}
+              label={"Расчётный счёт"}
+              placeholder={"Укажите расчётный счёт"}
+            />
+            <FieldInput
+              name={"company.bik"}
+              label={"БИК"}
+              placeholder={"Укажите БИК"}
+            />
+            <FieldInput
+              name={"company.correspondentAccount"}
+              label={"Корреспондентский счёт"}
+              placeholder={"Укажите корреспондентский счёт"}
             />
           </FieldGroup>
           <input type={"submit"} hidden ref={submitRef} />

@@ -62,7 +62,10 @@ export const SidebarMainLinks = memo(() => {
                       href={`/workspaces/${workspace.id}`}
                     >
                       <IconBuilding className="size-4" />
-                      <div className="text-xs">{workspace?.company.name}</div>
+                      <div className="text-xs">
+                        {workspace?.company.shortName ??
+                          workspace?.company.fullName}
+                      </div>
                     </Link>
                   </SidebarMenuSubButton>
                 ))}

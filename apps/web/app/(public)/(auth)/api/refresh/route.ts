@@ -40,7 +40,7 @@ export async function POST(request: NextRequest) {
             workspacePermissions: true,
           },
           orderBy: {
-            workspace: { company: { name: "asc" } },
+            workspace: { company: { fullName: "asc" } },
           },
         },
       },

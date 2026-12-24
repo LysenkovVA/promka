@@ -13,6 +13,8 @@ export class TeamMemberHelper {
     if (!teamMember) return "Неизвестная роль"
 
     switch (teamMember.workspaceRole) {
+      case "WS_OWNER":
+        return "Владелец"
       case "WS_ADMINISTRATOR":
         return "Администратор"
       case "WS_MEMBER":

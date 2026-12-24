@@ -94,7 +94,7 @@ export const WorkspaceDetails = memo((props: WorkspaceDetailsProps) => {
             router.back()
           }
         }}
-        deleteMessage={`Вы действительно хотите удалить "${data?.company?.name}"`}
+        deleteMessage={`Вы действительно хотите удалить "${data?.company?.fullName}"`}
         // onDeleteClick={onDeleteCallback}
         title={"Организация"}
       >
@@ -122,8 +122,32 @@ export const WorkspaceDetails = memo((props: WorkspaceDetailsProps) => {
                   "flex w-full flex-col items-start justify-center gap-2"
                 }
               >
-                <div className={"text-2xl"}>{`${data?.company.name}`}</div>
+                <div className={"text-2xl"}>{`${data?.company.fullName}`}</div>
                 <Separator />
+                <div
+                  className={"flex flex-row items-center justify-center gap-2"}
+                >
+                  <div
+                    className={
+                      "flex flex-col items-end justify-center gap-1 text-xs text-muted-foreground"
+                    }
+                  >
+                    <div>{"ИНН:"}</div>
+                    <div>{"КПП:"}</div>
+                    <div>{"ОГРН:"}</div>
+                    <div>{"Юр. адрес:"}</div>
+                  </div>
+                  <div
+                    className={
+                      "flex flex-col items-start justify-center gap-1 text-xs text-muted-foreground"
+                    }
+                  >
+                    <div>{data?.company?.inn}</div>
+                    <div>{data?.company?.kpp}</div>
+                    <div>{data?.company?.ogrn}</div>
+                    <div>{data?.company?.registeredAddress}</div>
+                  </div>
+                </div>
               </div>
             </div>
             <TeamMembersList teamMembers={data?.teamMembers ?? undefined} />

@@ -40,7 +40,7 @@ export const SidebarWorkspaceLinks = memo(
     return (
       <SidebarGroup className={"mt-4"}>
         <SidebarGroupLabel className={"mb-2 bg-secondary"}>
-          {activeWorkspace?.company?.name}
+          {activeWorkspace?.company?.shortName}
         </SidebarGroupLabel>
         <SidebarGroupContent>
           <div

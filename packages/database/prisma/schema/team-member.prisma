@@ -25,6 +25,7 @@ model TeamMember {
  * Роль участника в рабочем пространстве
  */
 enum WorkspaceRole {
+  WS_OWNER
   WS_ADMINISTRATOR
   WS_MEMBER
 }

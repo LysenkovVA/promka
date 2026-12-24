@@ -86,69 +86,76 @@ export const StudiesListRequestSchema = z
               },
               { error: "Укажите специализацию" }
             ),
-            items: z.array(
-              z
-                .object({
-                  employee: z.object(
-                    {
-                      id: z.cuid2({
-                        error: (issue) => {
-                          switch (issue.code) {
-                            case "invalid_type":
-                              return ZOD_INVALID_STRING_TYPE
-                            case "invalid_format":
-                              return ZOD_INVALID_CUID_FORMAT(issue.input)
-                          }
-                        },
-                      }),
+            items: z
+              .array(
+                z
+                  .object({
+                    employee: z.object(
+                      {
+                        id: z.cuid2({
+                          error: (issue) => {
+                            switch (issue.code) {
+                              case "invalid_type":
+                                return ZOD_INVALID_STRING_TYPE
+                              case "invalid_format":
+                                return ZOD_INVALID_CUID_FORMAT(issue.input)
+                            }
+                          },
+                        }),
+                      },
+                      { error: "Укажите сотрудника" }
+                    ),
+                    hasCertificate: z.coerce.boolean().default(false),
+                    certificate: z
+                      .object({
+                        number: z.string({
+                          error: (issue) => {
+                            switch (issue.code) {
+                              case "invalid_type":
+                                return ZOD_INVALID_STRING_TYPE
+                            }
+                          },
+                        }),
+                        date: z.coerce
+                          .date({
+                            error: (issue) => {
+                              switch (issue.code) {
+                                case "invalid_type":
+                                  return ZOD_INVALID_DATETIME_TYPE
+                              }
+                            },
+                          })
+                          .transform((val) => stripTimezone(val)),
+                      })
+                      .nullish(),
+                  })
+                  .refine(
+                    (item) => {
+                      if (!item.hasCertificate) {
+                        return true
+                      } else {
+                        // hasCertificate
+
+                        if (
+                          !item.certificate?.number ||
+                          item.certificate?.number.length === 0 ||
+                          !item.certificate?.date
+                        ) {
+                          return false
+                        }
+
+                        return true
+                      }
                     },
-                    { error: "Укажите сотрудника" }
-                  ),
-                  hasCertificate: z.coerce.boolean().default(false),
-                  certificate: z.object({
-                    number: z
-                      .string({
-                        error: (issue) => {
-                          switch (issue.code) {
-                            case "invalid_type":
-                              return ZOD_INVALID_STRING_TYPE
-                          }
-                        },
-                      })
-                      .nullish(),
-                    date: z.coerce
-                      .date({
-                        error: (issue) => {
-                          switch (issue.code) {
-                            case "invalid_type":
-                              return ZOD_INVALID_DATETIME_TYPE
-                          }
-                        },
-                      })
-                      .transform((val) => stripTimezone(val))
-                      .nullish(),
-                  }),
-                })
-                .refine(
-                  (item) => {
-                    if (item.hasCertificate) {
-                      return (
-                        item.certificate.number &&
-                        item.certificate.number.length > 0 &&
-                        item.certificate.date
-                      )
-                    } else {
-                      return true
+                    {
+                      error: `Укажите номер и дату удостоверения`,
                     }
-                  },
-                  {
-                    error: "Добавьте информацию по удостоверению",
-                  }
-                )
-            ),
+                  )
+              )
+              .min(1, { error: "Добавьте хотя бы одного сотрудника" }),
           })
         )
-        .min(1, { error: "Укажите хотя бы одно обучение" }),
+        .min(1, { error: "Добавьте хотя бы одно обучение" }),
       workspace:
         // Для устранения ошибок с циклическими зависимостями
         z.lazy(() => {

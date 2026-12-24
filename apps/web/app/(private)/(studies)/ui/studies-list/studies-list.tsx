@@ -71,7 +71,7 @@ export const StudiesList = memo(() => {
       <ListWrapper
         onScrollEnd={loadNextPart}
         hasMore={hasMore}
-        title={`Обучение в ${auth?.activeWorkspace?.company?.name}`}
+        title={`Обучение в ${auth?.activeWorkspace?.company?.shortName}`}
         itemsCount={totalCount}
         onAddClick={() => {
           router.push(

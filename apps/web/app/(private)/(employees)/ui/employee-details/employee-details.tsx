@@ -162,7 +162,7 @@ export const EmployeeDetails = memo((props: EmployeeDetailsProps) => {
                             "rounded-lg bg-muted p-1 text-sm font-light"
                           }
                         >
-                          {auth.activeWorkspace?.company.name}
+                          {auth.activeWorkspace?.company.shortName}
                         </div>
                       )}
                       {data?.berth?.id && (

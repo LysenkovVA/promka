@@ -25,7 +25,11 @@ export const TeamMemberSchema = z.object(
       })
       .nullish(),
     workspaceRole: z
-      .enum([WorkspaceRole.WS_ADMINISTRATOR, WorkspaceRole.WS_MEMBER])
+      .enum([
+        WorkspaceRole.WS_OWNER,
+        WorkspaceRole.WS_ADMINISTRATOR,
+        WorkspaceRole.WS_MEMBER,
+      ])
       .default("WS_MEMBER"),
     user:
       // Для устранения ошибок с циклическими зависимостями

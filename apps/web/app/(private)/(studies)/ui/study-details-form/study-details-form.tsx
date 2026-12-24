@@ -51,9 +51,6 @@ export const StudyDetailsForm = memo((props: StudyDetailsFormProps) => {
   const isInitialized = useAppSelector(getStudyDetailsIsInitialized)
   const isLoading = useAppSelector(getStudyDetailsIsFetching)
 
-  const [isNewCertificateAdding, setIsNewCertificateAdding] =
-    React.useState(false)
-
   const methods = useForm<
     z.input<typeof StudyRequestSchema>,
     any,
@@ -170,7 +167,7 @@ export const StudyDetailsForm = memo((props: StudyDetailsFormProps) => {
               <div className={"text-lg text-accent-foreground"}>
                 {data?.studyOrganization?.id
                   ? data?.studyOrganization.name
-                  : data?.workspace?.company?.name}
+                  : data?.workspace?.company?.shortName}
               </div>
             </div>
           </div>
@@ -214,11 +211,6 @@ export const StudyDetailsForm = memo((props: StudyDetailsFormProps) => {
               type={"button"}
               onClick={() => {
                 methods.setValue("hasCertificate", true)
-                // Добавляем дату протокола по умолчанию
-                // methods.setValue(
-                //   "certificate.date",
-                //   watch("date")
-                // )
               }}
             >
               <IconPlus />

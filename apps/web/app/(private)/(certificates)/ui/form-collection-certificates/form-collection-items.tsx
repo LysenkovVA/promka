@@ -56,13 +56,12 @@ export const FormCollectionItems = memo((props: FormCollectionItemsProps) => {
                 <div className={"grid grid-cols-2 gap-2"}>
                   <FieldEmployee
                     name={methods.getItemPath(index, "employee")}
-                    // label={"Сотрудник"}
                   />
                 </div>
                 {watch(methods.getItemPath(index, "hasCertificate")) ? (
                   <div
                     className={
-                      "flex w-full flex-row items-end justify-start gap-2"
+                      "flex w-full flex-row items-center justify-start gap-2"
                     }
                   >
                     <Button
@@ -88,7 +87,7 @@ export const FormCollectionItems = memo((props: FormCollectionItemsProps) => {
                     </Button>
                     <div
                       className={
-                        "flex w-full flex-row items-end justify-center gap-2"
+                        "flex w-full flex-row items-start justify-start gap-2"
                       }
                     >
                       <FieldInput
@@ -98,7 +97,7 @@ export const FormCollectionItems = memo((props: FormCollectionItemsProps) => {
                       />
                       <FieldDatePicker
                         name={methods.getItemPath(index, "certificate.date")}
-                        // label={"Дата удостоверения"}
+                        label={"Дата удостоверения"}
                         placeholder={"Дата"}
                       />
                     </div>
@@ -106,7 +105,7 @@ export const FormCollectionItems = memo((props: FormCollectionItemsProps) => {
                 ) : (
                   <Button
                     className={"w-fit"}
-                    variant={"link"}
+                    variant={"outline"}
                     type={"button"}
                     onClick={() => {
                       setValue(

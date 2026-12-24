@@ -38,7 +38,7 @@ export const StudyCard = memo((props: StudyCardProps) => {
       <div className={"text-xs"}>
         {study?.studyOrganization?.id
           ? study?.studyOrganization?.name
-          : study?.workspace?.company?.name}
+          : study?.workspace?.company?.shortName}
       </div>
       {(study?.certificate?.id || study?.protocol?.id) && (
         <div

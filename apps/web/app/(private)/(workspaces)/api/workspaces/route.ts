@@ -31,7 +31,12 @@ export async function GET(
       OR: [
         {
           company: {
-            name: { contains: search, mode: "insensitive" },
+            fullName: { contains: search, mode: "insensitive" },
+          },
+        },
+        {
+          company: {
+            shortName: { contains: search, mode: "insensitive" },
           },
         },
       ],

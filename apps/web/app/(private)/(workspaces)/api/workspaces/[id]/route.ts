@@ -9,6 +9,7 @@ import { ServerError } from "@/lib/responses/ServerError"
 import { Employee } from "@/Employees"
 import { validateObject } from "@/lib/zod/validateObject"
 import { WorkspaceRequestSchema } from "../../../model/types/workspace-request.schema"
+import { Prisma } from "@workspace/database/.generated/client"
 
 export async function GET(
   request: NextRequest,
@@ -59,7 +60,21 @@ export async function PATCH(
     // Обновляем название фирмы
     const updatedCompany = await prisma.company.update({
       data: {
-        name: validatedData.company.name,
+        companyType: validatedData.company.companyType,
+        fullName: validatedData.company.fullName,
+        shortName: validatedData.company.shortName,
+        inn: validatedData.company?.inn ?? Prisma.skip,
+        kpp: validatedData.company?.kpp ?? Prisma.skip,
+        ogrn: validatedData.company?.ogrn ?? Prisma.skip,
+        actualAddress: validatedData.company?.actualAddress ?? Prisma.skip,
+        registeredAddress:
+          validatedData.company?.registeredAddress ?? Prisma.skip,
+        mailingAddress: validatedData.company?.mailingAddress ?? Prisma.skip,
+        bankName: validatedData.company?.bankName ?? Prisma.skip,
+        bik: validatedData.company?.bik ?? Prisma.skip,
+        currentAccount: validatedData.company?.currentAccount ?? Prisma.skip,
+        correspondentAccount:
+          validatedData.company?.correspondentAccount ?? Prisma.skip,
       },
       where: { id: validatedData.company.id! },
     })

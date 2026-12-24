@@ -21,7 +21,7 @@ export const HeaderMenuCompaniesItem = memo((_) => {
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <button className="flex items-center gap-1">
-            {activeWorkspace?.company.name}
+            {activeWorkspace?.company.shortName}
             <ChevronDownIcon data-icon="inline-end" className="size-3.5" />
           </button>
         </DropdownMenuTrigger>
@@ -29,7 +29,9 @@ export const HeaderMenuCompaniesItem = memo((_) => {
           <DropdownMenuGroup>
             {userWorkspaces?.map((workspace) => (
               <Link key={workspace.id} href={`/workspaces/${workspace?.id}`}>
-                <DropdownMenuItem>{workspace.company.name}</DropdownMenuItem>
+                <DropdownMenuItem>
+                  {workspace.company.shortName}
+                </DropdownMenuItem>
               </Link>
             ))}
           </DropdownMenuGroup>

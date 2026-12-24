@@ -2,13 +2,50 @@
  * Компания
  */
 model Company {
-  id      String  @id @default(cuid())
-  name    String
-  address String?
+  id String @id @default(cuid())
+
+  companyType CompanyType @default(ORGANIZATION)
+
+  fullName  String
+  shortName String?
+
+  // Признак того, что организация проверена (т.е. с ней заключен официальный договор)
+  isValidated Boolean @default(false)
+
+  // УЧЕТНЫЕ РЕКВИЗИТЫ
+  // ИНН
+  inn               String?
+  // КПП
+  kpp               String?
+  // ОГРН
+  ogrn              String?
+  // Фактический адрес
+  actualAddress     String?
+  // Юридический адрес
+  registeredAddress String?
+  // Почтовый адрес
+  mailingAddress    String?
+
+  // БАНКОВСКИЕ РЕКВИЗИТЫ
+  // Расчетный счет — 20-значный счёт компании
+  currentAccount       String?
+  // Наименование банка — официальное название банка, где открыт счёт
+  bankName             String?
+  // БИК — 9-значный банковский идентификационный код
+  bik                  String?
+  // Корреспондентский счёт (к/с) — 20-значный счёт банка (обычно начинается с 30101)
+  correspondentAccount String?
+
+  // TODO Должность и ФИО руководителя
 
   // Рабочее пространство
   workspace Workspace?
 
-  @@index([name])
+  @@index([fullName, shortName])
   @@map("companies")
+}
+
+enum CompanyType {
+  ORGANIZATION
+  STUDY_CENTER
 }

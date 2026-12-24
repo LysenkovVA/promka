@@ -5,6 +5,7 @@ import {
   ZOD_INVALID_STRING_TYPE,
   ZOD_VALUE_REQUIRED,
 } from "@/lib/zod/commonErrors"
+import { CompanyType } from "@workspace/database/prisma/.generated/enums"
 
 /**
  * Схема валидации CompanySchema
@@ -23,7 +24,21 @@ export const CompanySchema = z.object(
         },
       })
       .nullish(),
-    name: z.string().min(1, "Название не указано"),
+    companyType: z
+      .enum([CompanyType.ORGANIZATION, CompanyType.STUDY_CENTER])
+      .default("ORGANIZATION"),
+    fullName: z.string().min(1, "Полное название не указано"),
+    shortName: z.string().min(1, "Сокращенное название не указано"),
+    inn: z.string().nullish(),
+    kpp: z.string().nullish(),
+    ogrn: z.string().nullish(),
+    actualAddress: z.string().nullish(),
+    registeredAddress: z.string().nullish(),
+    mailingAddress: z.string().nullish(),
+    bankName: z.string().nullish(),
+    bik: z.string().nullish(),
+    currentAccount: z.string().nullish(),
+    correspondentAccount: z.string().nullish(),
   },
   /**
    * Параметры объекта

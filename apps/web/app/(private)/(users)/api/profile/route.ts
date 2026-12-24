@@ -43,7 +43,7 @@ export async function PATCH(
             workspacePermissions: true,
           },
           orderBy: {
-            workspace: { company: { name: "asc" } },
+            workspace: { company: { fullName: "asc" } },
           },
         },
       },

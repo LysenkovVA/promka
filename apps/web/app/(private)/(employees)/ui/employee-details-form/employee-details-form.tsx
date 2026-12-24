@@ -222,7 +222,7 @@ export const EmployeeDetailsForm = memo((props: EmployeeDetailsFormProps) => {
           </FieldGroup>
           <FieldGroup>
             <FieldDescription>
-              {auth.activeWorkspace?.company.name?.toUpperCase()}
+              {auth.activeWorkspace?.company.shortName?.toUpperCase()}
             </FieldDescription>
             <Separator />
             <FieldBerth form={methods} path={"berth"} label={"Должность"} />

@@ -8,6 +8,7 @@ import { prisma } from "@workspace/database/prisma"
 import { ServerError } from "@/lib/responses/ServerError"
 import { WorkspaceRequestSchema } from "../../../model/types/workspace-request.schema"
 import { Workspace } from "../../../model/types/workspace.schema"
+import { Prisma } from "@workspace/database/.generated/client"
 
 export async function POST(
   request: NextRequest
@@ -26,11 +27,31 @@ export async function POST(
 
     const createdData = await prisma.workspace.create({
       data: {
-        company: { create: { name: validatedData.company.name } },
+        company: {
+          create: {
+            companyType: validatedData.company.companyType,
+            fullName: validatedData.company.fullName,
+            shortName: validatedData.company.shortName ?? Prisma.skip,
+            inn: validatedData.company?.inn ?? Prisma.skip,
+            kpp: validatedData.company?.kpp ?? Prisma.skip,
+            ogrn: validatedData.company?.ogrn ?? Prisma.skip,
+            actualAddress: validatedData.company?.actualAddress ?? Prisma.skip,
+            registeredAddress:
+              validatedData.company?.registeredAddress ?? Prisma.skip,
+            mailingAddress:
+              validatedData.company?.mailingAddress ?? Prisma.skip,
+            bankName: validatedData.company?.bankName ?? Prisma.skip,
+            bik: validatedData.company?.bik ?? Prisma.skip,
+            currentAccount:
+              validatedData.company?.currentAccount ?? Prisma.skip,
+            correspondentAccount:
+              validatedData.company?.correspondentAccount ?? Prisma.skip,
+          },
+        },
         teamMembers: {
           create: {
             user: { connect: { id: userId } },
-            workspaceRole: "WS_ADMINISTRATOR",
+            workspaceRole: "WS_OWNER",
             workspacePermissions: { create: {} },
           },
         },

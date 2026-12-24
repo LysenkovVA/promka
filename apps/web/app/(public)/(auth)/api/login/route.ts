@@ -30,7 +30,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
             workspacePermissions: true,
           },
           orderBy: {
-            workspace: { company: { name: "asc" } },
+            workspace: { company: { fullName: "asc" } },
           },
         },
       },

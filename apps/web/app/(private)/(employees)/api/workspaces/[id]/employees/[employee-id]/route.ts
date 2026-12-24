@@ -322,6 +322,34 @@ export async function DELETE(
 
     const deletedEmployee = await prisma.employee.delete({
       where: { id: employeeId },
+      include: {
+        citizenship: true,
+        berth: { include: { berthType: true } },
+        department: true,
+        studies: {
+          include: {
+            studyOrganization: true,
+            specialization: {
+              include: {
+                specializationDirection: true,
+                specializationParameter: true,
+              },
+            },
+            employee: {
+              include: {
+                berth: { include: { berthType: true } },
+                department: true,
+              },
+            },
+            certificate: true,
+            protocol: true,
+            workspace: { include: { company: true } },
+          },
+        },
+        passports: true,
+        snilses: true,
+        diplomas: true,
+      },
     })
 
     // @ts-ignore

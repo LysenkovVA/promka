@@ -8,6 +8,8 @@ import { getStudiesThunk } from "@/Studies/model/thunks/get-studies.thunk"
 import { Study } from "../types/study.schema"
 import { updateStudyThunk } from "@/Studies/model/thunks/update-study.thunk"
 import { createStudiesListThunk } from "@/Studies/model/thunks/create-studies-list.thunk"
+import { deleteStudyThunk } from "@/Studies/model/thunks/delete-study.thunk"
+import { deleteEmployeeThunk } from "@/Employees"
 
 const initialState: ListReduxSchema<Study, StudyFilters> = {
   ids: [],
@@ -131,14 +133,37 @@ export const studiesSlice = createSlice({
 
         state._isInitialized = true
       })
+      // Добавление списка обучений
+      .addCase(createStudiesListThunk.fulfilled, (state, action) => {
+        const newRecordsCount = action.payload.data?.length ?? 0
+
+        if (newRecordsCount > 0) {
+          studyAdapter.addMany(state, action.payload.data!)
+          state.totalCount += newRecordsCount
+        }
+      })
+      // Обновление обучения
       .addCase(updateStudyThunk.fulfilled, (state, action) => {
         studyAdapter.upsertOne(state, action.payload.data!)
       })
-      .addCase(createStudiesListThunk.fulfilled, (state, action) => {
-        const newRecordsCount = action.payload.data?.length ?? 0
-        studyAdapter.addMany(state, action.payload.data!)
+      // Удаление обучения
+      .addCase(deleteStudyThunk.fulfilled, (state, action) => {
+        if (action.payload?.data?.id) {
+          studyAdapter.removeOne(state, action.payload.data.id)
+          state.totalCount -= 1
+        }
+      })
+      // Удаление сотрудника
+      // При удалении сотрудника необходимо удалить из списка все его обучения
+      .addCase(deleteEmployeeThunk.fulfilled, (state, action) => {
+        const employee = action.payload?.data
 
-        state.totalCount += newRecordsCount
+        if (employee?.id && employee.studies && employee.studies.length > 0) {
+          const studiesKeys = employee.studies.map((study) => study.id)
+
+          studyAdapter.removeMany(state, studiesKeys)
+          state.totalCount -= studiesKeys.length ?? 0
+        }
       })
   },
 })

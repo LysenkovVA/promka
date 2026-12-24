@@ -72,7 +72,7 @@ export const EmployeesList = memo(() => {
       <ListWrapper
         onScrollEnd={loadNextPart}
         hasMore={hasMore}
-        title={`Сотрудники ${auth?.activeWorkspace?.company?.name}`}
+        title={`Сотрудники ${auth?.activeWorkspace?.company?.shortName}`}
         itemsCount={totalCount}
         onAddClick={() => {
           router.push(
